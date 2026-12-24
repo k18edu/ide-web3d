@@ -4,7 +4,7 @@
 
 ## 开始前
 
-1. 阅读 [README](README.md)、[架构文档](docs/ARCHITECTURE.md) 和 [行为准则](CODE_OF_CONDUCT.md)。
+1. 阅读 [README](../README.md)、[架构文档](ARCHITECTURE.md) 和 [行为准则](CODE_OF_CONDUCT.md)。
 2. 搜索已有 Issue 与 Pull Request，避免重复工作。
 3. 对于较大的功能、架构调整、依赖升级或行为变化，先创建 Issue 说明问题、方案和取舍，取得维护者认可后再投入实现。
 4. 安全漏洞请不要创建公开 Issue；请遵循 [安全政策](SECURITY.md)。

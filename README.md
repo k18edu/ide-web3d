@@ -190,7 +190,7 @@ src/
 ├── utils/            # 路径、资产编码、日志文本与归档工具
 ├── workers/          # 统一 RPC 层（rpc.ts）+ OPFS/终端沙盒/项目运行时 Worker
 └── test/             # Vitest 测试初始化
-docs/                 # 架构、终端、AI、Agent、测试与开源治理文档
+docs/                 # 架构、终端、AI、Agent、测试、开源治理、贡献与安全文档
 .github/              # Issue 与 Pull Request 模板、质量工作流
 ```
 
@@ -212,16 +212,16 @@ npm run build
 
 欢迎提交 Bug 报告、改进建议、文档修正和代码贡献。开始前请阅读：
 
-- [贡献指南](CONTRIBUTING.md)
-- [行为准则](CODE_OF_CONDUCT.md)
-- [安全政策](SECURITY.md)
+- [贡献指南](docs/CONTRIBUTING.md)
+- [行为准则](docs/CODE_OF_CONDUCT.md)
+- [安全政策](docs/SECURITY.md)
 - [开源发布清单](docs/OPEN_SOURCE_READINESS.md)
 
 请勿在公开 Issue、提交记录、截图或测试夹具中提交密钥、真实个人数据或其他敏感信息。
 
 ## 安全与隐私
 
-Web IDE 的设计目标是浏览器本地运行：应用不自带后端、账户系统、遥测或远程代码执行能力。PWA 会缓存应用资源，字体请求可能被缓存；工作区内容保持在当前站点的浏览器存储中。安全问题请遵循 [SECURITY.md](SECURITY.md) 的私下报告流程。
+Web IDE 的设计目标是浏览器本地运行：应用不自带后端、账户系统、遥测或远程代码执行能力。PWA 会缓存应用资源，字体请求可能被缓存；工作区内容保持在当前站点的浏览器存储中。安全问题请遵循 [SECURITY.md](docs/SECURITY.md) 的私下报告流程。
 
 一般咨询与社区联系请发送至 [contact@webide.site](mailto:contact@webide.site)。
 
