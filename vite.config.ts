@@ -3,7 +3,10 @@ import react from '@vitejs/plugin-react'
 import tailwindcss from '@tailwindcss/vite'
 import { VitePWA } from 'vite-plugin-pwa'
 
+const base = '/ide-web3d/'
+
 export default defineConfig({
+  base,
   build: {
     // The only chunk above 500 kB is Prettier's TypeScript grammar. It is
     // loaded only on an explicit format action and excluded from precache.
@@ -51,8 +54,8 @@ export default defineConfig({
         background_color: '#0b0f1c',
         display: 'standalone',
         orientation: 'any',
-        start_url: '/',
-        scope: '/',
+        start_url: base,
+        scope: base,
         categories: ['developer', 'productivity', 'utilities'],
         icons: [
           { src: 'icons/pwa-192x192.png', sizes: '192x192', type: 'image/png', purpose: 'any' },
@@ -64,7 +67,7 @@ export default defineConfig({
       workbox: {
         cleanupOutdatedCaches: true,
         clientsClaim: true,
-        importScripts: ['/push-listener.js'],
+        importScripts: [`${base}push-listener.js`],
         navigateFallback: 'index.html',
         globPatterns: ['**/*.{html,js,css,svg,woff2,wasm}'],
         // These tools are only needed after the user opens a preview or a

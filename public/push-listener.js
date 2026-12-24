@@ -1,5 +1,5 @@
-const DEFAULT_ICON = '/icons/pwa-192x192.png'
-const DEFAULT_BADGE = '/icons/pwa-maskable-192x192.png'
+const DEFAULT_ICON = '/ide-web3d/icons/pwa-192x192.png'
+const DEFAULT_BADGE = '/ide-web3d/icons/pwa-maskable-192x192.png'
 
 function clamp(value, max) {
   return typeof value === 'string' && value ? value.slice(0, max) : undefined
@@ -27,7 +27,7 @@ self.addEventListener('push', (event) => {
 self.addEventListener('notificationclick', (event) => {
   event.notification.close()
   const data = event.notification.data || {}
-  const target = typeof data.url === 'string' && data.url ? data.url : '/'
+  const target = typeof data.url === 'string' && data.url ? data.url : '/ide-web3d/'
   event.waitUntil(
     self.clients.matchAll({ type: 'window', includeUncontrolled: true }).then((clients) => {
       for (const client of clients) {
