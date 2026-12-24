@@ -1,11 +1,19 @@
 import * as esbuild from 'esbuild-wasm'
-import wasmUrl from 'esbuild-wasm/esbuild.wasm?url'
 import type { WorkspaceFile } from '../types/workspace'
 import type { RuntimeBuildResult, RuntimeRpc } from '../types/runtimeRpc'
 import { serveRpc } from './rpc'
 import { assetDataUrl, isBinaryAsset } from '../utils/workspaceAsset'
 
 let initialized: Promise<void> | null = null
+
+// The 14 MB compiler is fetched from version-pinned CDNs on demand instead of
+// being shipped from GitHub Pages, which keeps Pages bandwidth within quota.
+const esbuildWasmUrls = [
+  'https://cdn.jsdelivr.net/npm/esbuild-wasm@0.28.2/esbuild.wasm',
+  'https://unpkg.com/esbuild-wasm@0.28.2/esbuild.wasm',
+]
+
+const external3dPackages = /^(?:three(?:\/addons\/.*)?|@babylonjs\/.*)$/
 
 const reactInternalRuntime = `
 let root = null;
@@ -91,8 +99,23 @@ function findEntry(files: WorkspaceFile[], htmlEntryPath?: string) {
 }
 
 async function ensureEsbuild() {
-  initialized ??= esbuild.initialize({ wasmURL: wasmUrl, worker: false })
-  await initialized
+  if (initialized) return initialized
+  initialized = (async () => {
+    let lastError: unknown
+    for (const wasmURL of esbuildWasmUrls) {
+      try {
+        await esbuild.initialize({ wasmURL, worker: false })
+        return
+      } catch (error) {
+        lastError = error
+      }
+    }
+    throw lastError instanceof Error ? lastError : new Error('Failed to load esbuild WASM from CDN')
+  })().catch((error) => {
+    initialized = null
+    throw error
+  })
+  return initialized
 }
 
 async function build(files: WorkspaceFile[], htmlEntryPath?: string): Promise<RuntimeBuildResult> {
@@ -106,7 +129,7 @@ async function build(files: WorkspaceFile[], htmlEntryPath?: string): Promise<Ru
       bundle: true,
       write: false,
       outfile: 'ide-runtime.js',
-      format: 'iife',
+      format: 'esm',
       platform: 'browser',
       target: ['es2020'],
       jsx: 'automatic',
@@ -121,6 +144,9 @@ async function build(files: WorkspaceFile[], htmlEntryPath?: string): Promise<Ru
               if (args.path === 'react-dom/client') return { path: 'react-dom-client', namespace: 'ide-runtime' }
               if (args.path === 'react/jsx-runtime' || args.path === 'react/jsx-dev-runtime')
                 return { path: 'react', namespace: 'ide-runtime' }
+              // Large 3D engines are never bundled: keep bare imports for the
+              // preview iframe's importmap / CDN loader to resolve on demand.
+              if (external3dPackages.test(args.path)) return { path: args.path, external: true }
               if (!args.path.startsWith('.') && !args.path.startsWith('/'))
                 return { errors: [{ text: `Unsupported package import: ${args.path}` }] }
               const request = args.path.startsWith('/')

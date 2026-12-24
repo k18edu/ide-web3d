@@ -1,0 +1,199 @@
+import { I18nextProvider } from "react-i18next";
+import { render, screen, waitFor } from "@testing-library/react";
+import userEvent from "@testing-library/user-event";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import i18n from "../../i18n";
+import { tCourse } from "../../i18n/courseMessages";
+import { useIdeStore } from "../../stores/ide";
+import { CoursePanel } from "./CoursePanel";
+
+const base = "/ide-web3d/";
+const catalog = [
+  {
+    id: "three-01",
+    engine: "three",
+    title: "Three.js 入门：场景、相机、渲染器与旋转立方体",
+    level: "入门",
+    summary: "搭建 Three.js 最小渲染管线。",
+    courseware: "courses/three/01/courseware.md",
+    example: ["courses/three/01/example/index.html", "courses/three/01/example/app.js"],
+    homework: "courses/three/01/homework/README.md",
+    starter: ["courses/three/01/homework/starter/index.html", "courses/three/01/homework/starter/app.js"],
+    solution: ["courses/three/01/homework/solution/index.html", "courses/three/01/homework/solution/app.js"],
+  },
+  {
+    id: "babylon-01",
+    engine: "babylon",
+    title: "Babylon.js 入门：Engine、Scene 与 ArcRotateCamera",
+    level: "入门",
+    summary: "使用 CDN 全局 BABYLON 创建场景。",
+    courseware: "courses/babylon/01/courseware.md",
+    example: ["courses/babylon/01/example/index.html", "courses/babylon/01/example/app.js"],
+    homework: "courses/babylon/01/homework/README.md",
+    starter: ["courses/babylon/01/homework/starter/index.html", "courses/babylon/01/homework/starter/app.js"],
+    solution: ["courses/babylon/01/homework/solution/index.html", "courses/babylon/01/homework/solution/app.js"],
+  },
+];
+
+const texts: Record<string, string> = {
+  "courses/catalog.json": JSON.stringify(catalog),
+  "courses/three/01/courseware.md": "# 课件标题\n\n课件正文",
+  "courses/three/01/homework/README.md": "# 作业标题\n\n作业正文",
+  "courses/three/01/example/index.html": '<html><body><script src="./app.js"></script></body></html>',
+  "courses/three/01/example/app.js": "console.log('example')",
+  "courses/three/01/homework/starter/index.html": "<html><body>starter</body></html>",
+  "courses/three/01/homework/starter/app.js": "console.log('starter')",
+  "courses/three/01/homework/solution/index.html": "<html><body>solution</body></html>",
+  "courses/three/01/homework/solution/app.js": "console.log('solution')",
+};
+
+function responseFor(path: string, ok = true): Response {
+  return {
+    ok,
+    status: ok ? 200 : 404,
+    text: () => Promise.resolve(texts[path] ?? ""),
+    json: () => Promise.resolve(JSON.parse(texts[path] ?? "[]")),
+  } as Response;
+}
+
+const fetchMock = vi.fn<(input: RequestInfo | URL) => Promise<Response>>();
+let resolveSource: ((value: Response) => void) | undefined;
+
+function renderPanel() {
+  return render(
+    <I18nextProvider i18n={i18n}>
+      <CoursePanel onClose={vi.fn()} />
+    </I18nextProvider>,
+  );
+}
+
+describe("CoursePanel", () => {
+  const store = useIdeStore.getState();
+  const replaceWorkspace = vi.spyOn(store, "replaceWorkspace").mockResolvedValue(undefined);
+  const selectFile = vi.spyOn(store, "selectFile").mockImplementation(() => undefined);
+  const openPreview = vi.spyOn(store, "openPreview").mockImplementation(() => undefined);
+  const runProject = vi.spyOn(store, "runProject").mockImplementation(() => undefined);
+
+  beforeEach(async () => {
+    await i18n.changeLanguage("en");
+    vi.stubEnv("BASE_URL", base);
+    resolveSource = undefined;
+    fetchMock.mockReset();
+    fetchMock.mockImplementation((input) => {
+      const href = String(input);
+      if (!href.startsWith(base)) return Promise.resolve(responseFor("", false));
+      return Promise.resolve(responseFor(href.slice(base.length)));
+    });
+    vi.stubGlobal("fetch", fetchMock);
+    replaceWorkspace.mockClear();
+    selectFile.mockClear();
+    openPreview.mockClear();
+    runProject.mockClear();
+  });
+
+  afterEach(() => {
+    vi.unstubAllEnvs();
+    vi.unstubAllGlobals();
+  });
+
+  it("shows a catalog error and recovers on retry", async () => {
+    const user = userEvent.setup();
+    fetchMock.mockImplementationOnce(() => Promise.resolve(responseFor("courses/catalog.json", false)));
+    renderPanel();
+    expect(await screen.findByRole("alert")).toHaveTextContent("Unable to load the course catalog.");
+    expect(fetchMock).toHaveBeenCalledWith(`${base}courses/catalog.json`);
+
+    await user.click(screen.getByRole("button", { name: "Retry" }));
+    expect(await screen.findByText(catalog[0].title)).toBeInTheDocument();
+    expect(screen.getByText("Three.js")).toBeInTheDocument();
+    expect(screen.getByText("Babylon.js")).toBeInTheDocument();
+  });
+
+  it("renders courseware and homework and loads example files into the workspace", async () => {
+    const user = userEvent.setup();
+    renderPanel();
+    await user.click(await screen.findByText(catalog[0].title));
+    expect(await screen.findByRole("heading", { name: "课件标题" })).toBeInTheDocument();
+    expect(screen.getByRole("heading", { name: "作业标题" })).toBeInTheDocument();
+
+    await user.click(screen.getByRole("button", { name: "Load example source" }));
+    await waitFor(() =>
+      expect(replaceWorkspace).toHaveBeenCalledWith({
+        files: [
+          {
+            id: "index.html",
+            name: "index.html",
+            path: "index.html",
+            type: "html",
+            content: texts["courses/three/01/example/index.html"],
+          },
+          {
+            id: "app.js",
+            name: "app.js",
+            path: "app.js",
+            type: "tsx",
+            content: texts["courses/three/01/example/app.js"],
+          },
+        ],
+        folders: [],
+      }),
+    );
+    expect(selectFile).toHaveBeenCalledWith("index.html");
+    expect(openPreview).toHaveBeenCalled();
+    expect(runProject).toHaveBeenCalled();
+    expect(screen.getByText("Loaded 2 files into the workspace.")).toBeInTheDocument();
+
+    await user.click(screen.getByRole("button", { name: "Back to courses" }));
+    expect(screen.getByText(catalog[1].title)).toBeInTheDocument();
+  });
+
+  it("disables the actions while loading starter or solution sources", async () => {
+    const user = userEvent.setup();
+    renderPanel();
+    await user.click(await screen.findByText(catalog[0].title));
+    await screen.findByRole("heading", { name: "课件标题" });
+
+    await user.click(screen.getByRole("button", { name: "Load starter code" }));
+    await waitFor(() => expect(replaceWorkspace).toHaveBeenCalledTimes(1));
+    expect(replaceWorkspace.mock.calls[0][0].files.map((file) => file.content)).toEqual([
+      texts["courses/three/01/homework/starter/index.html"],
+      texts["courses/three/01/homework/starter/app.js"],
+    ]);
+
+    await user.click(screen.getByRole("button", { name: "Load reference solution" }));
+    await waitFor(() => expect(replaceWorkspace).toHaveBeenCalledTimes(2));
+    expect(replaceWorkspace.mock.calls[1][0].files.map((file) => file.content)).toEqual([
+      texts["courses/three/01/homework/solution/index.html"],
+      texts["courses/three/01/homework/solution/app.js"],
+    ]);
+  });
+
+  it("reports source load failures without changing the workspace", async () => {
+    const user = userEvent.setup();
+    const pending = new Promise<Response>((resolve) => {
+      resolveSource = resolve;
+    });
+    fetchMock.mockImplementation((input) => {
+      const path = String(input).slice(base.length);
+      if (path === "courses/three/01/example/app.js") return pending;
+      return Promise.resolve(responseFor(path));
+    });
+    renderPanel();
+    await user.click(await screen.findByText(catalog[0].title));
+    await screen.findByRole("heading", { name: "课件标题" });
+
+    await user.click(screen.getByRole("button", { name: "Load example source" }));
+    expect(screen.getByRole("button", { name: "Load starter code" })).toBeDisabled();
+    expect(screen.getByRole("status")).toHaveTextContent("Loading files… 1/2");
+
+    resolveSource?.(responseFor("courses/three/01/example/app.js", false));
+    expect(await screen.findByRole("alert")).toHaveTextContent("Unable to load the source files.");
+    expect(replaceWorkspace).not.toHaveBeenCalled();
+  });
+
+  it("resolves localized messages from i18next language or navigator language", () => {
+    expect(tCourse("loadExample", "en")).toBe("Load example source");
+    expect(tCourse("loadExample", "zh-CN")).toBe("加载示例源码");
+    expect(tCourse("missing.key", "fr")).toBe("missing.key");
+  });
+});

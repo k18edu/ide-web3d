@@ -18,6 +18,7 @@ import { PwaUpdatePrompt } from "./components/pwa/PwaUpdatePrompt";
 import { PwaInstallPrompt } from "./components/pwa/PwaInstallPrompt";
 import { PwaDownloadGate } from "./components/pwa/PwaDownloadGate";
 import { shouldShowGate } from "./utils/precacheGate";
+import { tCourse } from "./i18n/courseMessages";
 import { useIdeStore } from "./stores/ide";
 import { useSettingsStore } from "./stores/useSettingsStore";
 import type { SettingsSection } from "./types/settings";
@@ -31,6 +32,9 @@ const CommandPalette = lazy(() =>
   import("./components/ide/CommandPalette").then((module) => ({ default: module.CommandPalette })),
 );
 const GitPanel = lazy(() => import("./components/ide/GitPanel").then((module) => ({ default: module.GitPanel })));
+const CoursePanel = lazy(() =>
+  import("./components/ide/CoursePanel").then((module) => ({ default: module.CoursePanel })),
+);
 const AiPanel = lazy(() => import("./components/ide/AiPanel").then((module) => ({ default: module.AiPanel })));
 const SoloMode = lazy(() => import("./components/solo/SoloMode").then((module) => ({ default: module.SoloMode })));
 const SettingsDialog = lazy(() =>
@@ -40,9 +44,10 @@ const SettingsDialog = lazy(() =>
 const panelFallback = "grid place-items-center bg-panel font-mono text-[11px] text-faint";
 
 export default function App() {
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
   const [cursor, setCursor] = useState({ line: 1, column: 1, selection: 0 });
   const [isAiOpen, setAiOpen] = useState(false);
+  const [isCourseOpen, setCourseOpen] = useState(false);
   const [isSettingsOpen, setSettingsOpen] = useState(false);
   const [appMode, setAppMode] = useState<AppMode>(loadAppMode);
   const [modeTransition, setModeTransition] = useState<"idle" | "leaving" | "entering">("idle");
@@ -80,6 +85,7 @@ export default function App() {
     closePreview,
     closePanels,
     openGit,
+    closeGit,
     toggleTerminal,
     runProject,
     createFile,
@@ -366,7 +372,15 @@ export default function App() {
       <ActivityRail
         onOpenPalette={openPalette}
         onOpenExplorer={openExplorer}
-        onOpenGit={openGit}
+        onOpenGit={() => {
+          openGit();
+          setCourseOpen(false);
+        }}
+        isCourseOpen={isCourseOpen}
+        onOpenCourses={() => {
+          setCourseOpen((open) => !open);
+          closeGit();
+        }}
         onOpenAi={() => setAiOpen(true)}
         onOpenSettings={openSettings}
       />
@@ -437,6 +451,19 @@ export default function App() {
           }
         >
           <GitPanel />
+        </Suspense>
+      )}
+      {isCourseOpen && (
+        <Suspense
+          fallback={
+            <div
+              className={`fixed bottom-6 left-[52px] top-[54px] z-20 w-[min(360px,calc(100vw_-_52px))] border-r border-line max-[760px]:left-0 max-[760px]:top-[52px] max-[760px]:w-[min(360px,100vw)] ${panelFallback}`}
+            >
+              {tCourse("loading", i18n.language)}
+            </div>
+          }
+        >
+          <CoursePanel onClose={() => setCourseOpen(false)} />
         </Suspense>
       )}
       {isAiOpen && (

@@ -144,6 +144,8 @@ const resources = {
           missingScript: 'Script not found: {{value}}',
           missingAsset: 'Asset not found: {{value}}',
           buildRequired: 'Build step required for: {{value}}',
+          networkRequiredFor3D:
+            'This workspace uses three.js / Babylon.js from CDN. Enable "Network resources" in the preview toolbar to load them on demand.',
         },
       },
       inspect: 'INSPECT',
@@ -686,6 +688,7 @@ const resources = {
           missingScript: '找不到脚本：{{value}}',
           missingAsset: '找不到资源：{{value}}',
           buildRequired: '需要先构建才能运行：{{value}}',
+          networkRequiredFor3D: '此工作区使用 CDN 上的 three.js / Babylon.js。请在预览工具栏开启“网络资源”以按需加载。',
         },
       },
       inspect: '检查',

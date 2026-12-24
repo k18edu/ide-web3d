@@ -3,7 +3,7 @@ import { useTranslation } from "react-i18next";
 import { ArrowsClockwise, LockSimple, Warning, X } from "@phosphor-icons/react";
 import type { WorkspaceFile } from "../../types/workspace";
 import { ProjectRuntimeClient, type RuntimeBuildResult } from "../../services/projectRuntimeClient";
-import { buildWorkspacePreview, type PreviewDiagnostic } from "../../utils/workspacePreview";
+import { buildWorkspacePreview, detect3dEngines, type PreviewDiagnostic } from "../../utils/workspacePreview";
 import { SelectMenu } from "./SelectMenu";
 
 type PreviewPanelProps = {
@@ -52,7 +52,11 @@ export function PreviewPanel({ isOpen, files, version, onClose, onRun }: Preview
   const [viewport, setViewport] = useState<Viewport>("desktop");
   const [activeTab, setActiveTab] = useState<"console" | "problems" | "inspector">("console");
   const [autoRefresh, setAutoRefresh] = useState(true);
-  const [allowNetwork, setAllowNetwork] = useState(false);
+  const [networkOverride, setNetworkOverride] = useState<boolean | null>(null);
+  const engines = useMemo(() => detect3dEngines(files), [files]);
+  // 3D course examples load three.js / Babylon.js from CDN on demand; enable
+  // network automatically unless the user explicitly toggled the switch.
+  const allowNetwork = networkOverride ?? (engines.three || engines.babylon);
   const [requestedEntryPath, setRequestedEntryPath] = useState<string | null>(null);
   const [zoom, setZoom] = useState(100);
   const [inspectMode, setInspectMode] = useState(false);
@@ -209,7 +213,7 @@ export function PreviewPanel({ isOpen, files, version, onClose, onRun }: Preview
     onRun();
   };
   const toggleNetwork = () => {
-    setAllowNetwork((value) => !value);
+    setNetworkOverride(!allowNetwork);
     setRefreshKey((current) => current + 1);
   };
   const diagnostics = preview.diagnostics;

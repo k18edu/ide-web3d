@@ -5,9 +5,31 @@ import { assetDataUrl, isBinaryAsset } from './workspaceAsset'
 
 export type PreviewDiagnostic = {
   level: 'warning' | 'error'
-  code: 'noHtml' | 'missingStylesheet' | 'missingScript' | 'missingAsset' | 'buildRequired' | 'runtimeError'
+  code:
+    | 'noHtml'
+    | 'missingStylesheet'
+    | 'missingScript'
+    | 'missingAsset'
+    | 'buildRequired'
+    | 'runtimeError'
+    | 'networkRequiredFor3D'
   value?: string
 }
+
+// Version-pinned CDN URLs: large 3D engines are loaded only when a workspace
+// actually references them, never bundled or served from GitHub Pages.
+const THREE_VERSION = '0.188.0'
+const BABYLON_VERSION = '9.40.0'
+const threeCdn = `https://cdn.jsdelivr.net/npm/three@${THREE_VERSION}`
+const threeImportMap = {
+  imports: {
+    three: `${threeCdn}/build/three.module.min.js`,
+    'three/addons/': `${threeCdn}/examples/jsm/`,
+    [`${threeCdn}/build/three.core.js`]: `${threeCdn}/build/three.core.min.js`,
+  },
+}
+const babylonScript = (name: string) =>
+  `https://cdn.jsdelivr.net/npm/${name}@${BABYLON_VERSION}/${name === 'babylonjs' ? 'babylon.js' : name === 'babylonjs-loaders' ? 'babylonjs.loaders.min.js' : 'babylon.gui.min.js'}`
 export type WorkspacePreview = { document: string; diagnostics: PreviewDiagnostic[] }
 export type PreviewOptions = { allowNetwork?: boolean; runtime?: RuntimeBuildResult; htmlEntryPath?: string }
 
@@ -53,6 +75,50 @@ function inlineAssetUrls(content: string, from: string, files: WorkspaceFile[]) 
   })
 }
 
+export function detect3dEngines(files: WorkspaceFile[]) {
+  let three = false
+  let babylon = false
+  let babylonLoaders = false
+  let babylonGui = false
+  for (const file of files) {
+    if (file.type === 'asset') continue
+    const content = file.content
+    if (/from\s*['"]three(?:\/|['"])|<script[^>]*type=["']importmap["'][\s\S]{0,800}["']three["']/i.test(content))
+      three = true
+    if (/\bBABYLON\.|from\s*['"]@babylonjs\//.test(content)) {
+      babylon = true
+      if (/\bSceneLoader\b|\.(?:glb|gltf)\b/i.test(content)) babylonLoaders = true
+      if (/\bBABYLON\.GUI\b|AdvancedDynamicTexture/i.test(content)) babylonGui = true
+    }
+  }
+  return { three, babylon, babylonLoaders, babylonGui }
+}
+
+function inject3dCdn(document: Document, csp: HTMLMetaElement, engines: ReturnType<typeof detect3dEngines>) {
+  if (engines.three && !document.querySelector('script[type="importmap"]')) {
+    const importMap = document.createElement('script')
+    importMap.type = 'importmap'
+    importMap.textContent = JSON.stringify(threeImportMap)
+    csp.insertAdjacentElement('afterend', importMap)
+  }
+  if (engines.babylon) {
+    const scriptName = (url: string) => (url.split('/').pop() ?? '').replace(/\.min\.js$/i, '.js').toLowerCase()
+    const existingScripts = new Set(
+      [...document.querySelectorAll('script[src]')].map((item) => scriptName(item.getAttribute('src') ?? '')),
+    )
+    const urls = [babylonScript('babylonjs')]
+    if (engines.babylonLoaders) urls.push(babylonScript('babylonjs-loaders'))
+    if (engines.babylonGui) urls.push(babylonScript('babylonjs-gui'))
+    for (const src of urls) {
+      if (existingScripts.has(scriptName(src))) continue
+      const script = document.createElement('script')
+      script.src = src
+      script.defer = true
+      document.head.append(script)
+    }
+  }
+}
+
 export function buildWorkspacePreview(
   files: WorkspaceFile[],
   { allowNetwork = false, runtime, htmlEntryPath }: PreviewOptions = {},
@@ -68,7 +134,7 @@ export function buildWorkspacePreview(
     if (runtime?.javascript) {
       const css = runtime.css ? `<style>${runtime.css}</style>` : ''
       return {
-        document: `<!doctype html><html><head>${css}</head><body><div id="root"></div><script>${runtime.javascript}</script>${previewBridge()}</body></html>`,
+        document: `<!doctype html><html><head>${css}</head><body><div id="root"></div><script type="module">${runtime.javascript}</script>${previewBridge()}</body></html>`,
         diagnostics,
       }
     }
@@ -125,6 +191,8 @@ export function buildWorkspacePreview(
       return
     }
     script.removeAttribute('src')
+    if (script.getAttribute('type') !== 'module' && /^\s*(?:import|export)\s/m.test(file.content))
+      script.setAttribute('type', 'module')
     script.textContent = file.content
   })
   document
@@ -146,6 +214,7 @@ export function buildWorkspacePreview(
     })
   if (runtime?.javascript && !document.querySelector('script[data-ide-runtime]')) {
     const script = document.createElement('script')
+    script.type = 'module'
     script.dataset.ideRuntime = 'true'
     script.textContent = runtime.javascript
     document.body.append(script)
@@ -156,12 +225,16 @@ export function buildWorkspacePreview(
     style.textContent = runtime.css
     document.head.append(style)
   }
+  const engines = detect3dEngines(files)
+  const uses3d = engines.three || engines.babylon
+  if (uses3d && !allowNetwork) diagnostics.push({ level: 'warning', code: 'networkRequiredFor3D' })
   const csp = document.createElement('meta')
   csp.httpEquiv = 'Content-Security-Policy'
   csp.content = allowNetwork
-    ? "default-src 'none'; connect-src https:; script-src 'unsafe-inline' https:; style-src 'unsafe-inline' https:; img-src data: blob: https:; font-src data: https:; media-src https:"
+    ? "default-src 'none'; connect-src https:; script-src 'unsafe-inline' https: 'wasm-unsafe-eval'; style-src 'unsafe-inline' https:; img-src data: blob: https:; font-src data: https:; media-src https:; worker-src blob: https:"
     : "default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data: blob:; font-src data:"
   document.head.prepend(csp)
+  if (allowNetwork && uses3d) inject3dCdn(document, csp, engines)
   document.head.insertAdjacentHTML('beforeend', previewBridge())
   return { document: `<!doctype html>\n${document.documentElement.outerHTML}`, diagnostics }
 }

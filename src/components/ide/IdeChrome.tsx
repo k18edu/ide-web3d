@@ -1,5 +1,6 @@
 import { useState } from "react";
 import {
+  BookOpen,
   Command,
   DotsThreeVertical,
   GitBranch,
@@ -11,6 +12,7 @@ import {
   SquaresFour,
 } from "@phosphor-icons/react";
 import { useTranslation } from "react-i18next";
+import { tCourse } from "../../i18n/courseMessages";
 import { BrandMark } from "../BrandMark";
 import { SelectMenu } from "./SelectMenu";
 import { ModeSwitcher } from "../ModeSwitcher";
@@ -159,16 +161,20 @@ export function ActivityRail({
   onOpenPalette,
   onOpenExplorer,
   onOpenGit,
+  isCourseOpen,
+  onOpenCourses,
   onOpenAi,
   onOpenSettings,
 }: {
   onOpenPalette: () => void;
   onOpenExplorer: () => void;
   onOpenGit: () => void;
+  isCourseOpen: boolean;
+  onOpenCourses: () => void;
   onOpenAi: () => void;
   onOpenSettings: () => void;
 }) {
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
   return (
     <nav className="activity-rail row-start-2 flex min-h-0 flex-col items-center gap-1.5 border-r border-line pt-2 max-[760px]:hidden">
       <button
@@ -194,6 +200,15 @@ export function ActivityRail({
         title={t("aria.sourceControl")}
       >
         <GitBranch size={19} />
+      </button>
+      <button
+        className={`${railBase} ${isCourseOpen ? "text-accent before:absolute before:-left-1.5 before:h-5 before:w-0.5 before:rounded-full before:bg-accent hover:text-accent-bright" : "text-faint hover:text-ink"}`}
+        onClick={onOpenCourses}
+        aria-label={tCourse("title", i18n.language)}
+        title={tCourse("title", i18n.language)}
+        aria-pressed={isCourseOpen}
+      >
+        <BookOpen size={19} />
       </button>
       <span className="flex-1" />
       <button
