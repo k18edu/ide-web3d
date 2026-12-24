@@ -3,7 +3,12 @@ import { useTranslation } from "react-i18next";
 import { ArrowsClockwise, LockSimple, Warning, X } from "@phosphor-icons/react";
 import type { WorkspaceFile } from "../../types/workspace";
 import { ProjectRuntimeClient, type RuntimeBuildResult } from "../../services/projectRuntimeClient";
-import { buildWorkspacePreview, detect3dEngines, type PreviewDiagnostic } from "../../utils/workspacePreview";
+import {
+  buildWorkspacePreview,
+  detect3dEngines,
+  needsRuntimeBuild,
+  type PreviewDiagnostic,
+} from "../../utils/workspacePreview";
 import { SelectMenu } from "./SelectMenu";
 
 type PreviewPanelProps = {
@@ -96,6 +101,10 @@ export function PreviewPanel({ isOpen, files, version, onClose, onRun }: Preview
   useEffect(() => {
     const client = runtimeClient.current;
     if (!client) return;
+    if (!needsRuntimeBuild(files, htmlEntryPath)) {
+      const clearTimer = window.setTimeout(() => setRuntime({ diagnostics: [] }), 0);
+      return () => window.clearTimeout(clearTimer);
+    }
     let active = true;
     const timer = window.setTimeout(() => {
       setIsBuilding(true);

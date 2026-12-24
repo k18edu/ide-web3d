@@ -64,11 +64,12 @@ const orbiter = new THREE.Mesh(
 scene.add(orbiter);
 
 // 8. 动画循环
-const clock = new THREE.Clock();
+const timer = new THREE.Timer();
 function animate() {
+  timer.update();
   requestAnimationFrame(animate);
-  const dt = clock.getDelta();
-  const t = clock.elapsedTime;
+  const dt = timer.getDelta();
+  const t = timer.getElapsed();
 
   core.rotation.y += 1.1 * dt;
   core.rotation.x += 0.4 * dt;

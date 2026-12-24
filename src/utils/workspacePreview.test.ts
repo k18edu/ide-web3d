@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import type { WorkspaceFile } from '../types/workspace'
-import { buildWorkspacePreview } from './workspacePreview'
+import { buildWorkspacePreview, needsRuntimeBuild } from './workspacePreview'
 
 const file = (path: string, content: string): WorkspaceFile => ({
   id: path,
@@ -130,5 +130,44 @@ describe('workspace preview builder', () => {
     expect(preview.document).not.toContain('<main>Default</main>')
     expect(preview.document).toContain('ide-preview-control')
     expect(preview.document).toContain('data-ide-inspected')
+  })
+
+  it('loads three.js and Babylon.js from pinned CDNs only on demand', () => {
+    const threeFiles = [
+      file(
+        'index.html',
+        '<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.188.0/build/three.module.js"}}</script><script type="module" src="./app.js"></script>',
+      ),
+      file('app.js', "import * as THREE from 'three'; new THREE.Scene();"),
+    ]
+    expect(needsRuntimeBuild(threeFiles)).toBe(false)
+    expect(buildWorkspacePreview(threeFiles).diagnostics).toContainEqual({
+      level: 'warning',
+      code: 'networkRequiredFor3D',
+    })
+    const threeOnline = buildWorkspacePreview(threeFiles, { allowNetwork: true })
+    expect(threeOnline.diagnostics).toEqual([])
+    expect((threeOnline.document.match(/type="importmap"/g) ?? []).length).toBe(1)
+    expect(threeOnline.document).toContain('three@0.188.0/build/three.module.min.js')
+
+    const babylonFiles = [
+      file(
+        'index.html',
+        '<script src="https://cdn.jsdelivr.net/npm/babylonjs@9.40.0/babylon.js"></script><script src="./app.js"></script>',
+      ),
+      file('app.js', 'const engine = new BABYLON.Engine(document.createElement("canvas"));'),
+    ]
+    expect(needsRuntimeBuild(babylonFiles)).toBe(false)
+    const babylonOnline = buildWorkspacePreview(babylonFiles, { allowNetwork: true })
+    expect((babylonOnline.document.match(/babylonjs@9\.40\.0\/babylon\.js/g) ?? []).length).toBe(1)
+    expect(babylonOnline.document).toContain('BABYLON.Engine')
+  })
+
+  it('still builds TypeScript/JSX workspaces with the esbuild runtime', () => {
+    const files = [
+      file('index.html', '<script type="module" src="/src/main.tsx"></script>'),
+      file('src/main.tsx', 'export default function App() { return null }'),
+    ]
+    expect(needsRuntimeBuild(files)).toBe(true)
   })
 })

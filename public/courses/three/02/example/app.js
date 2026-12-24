@@ -115,11 +115,12 @@ const orb = new THREE.Mesh(new THREE.SphereGeometry(0.22, 20, 16), glow);
 orb.castShadow = true;
 scene.add(orb);
 
-const clock = new THREE.Clock();
+const timer = new THREE.Timer();
 function animate() {
+  timer.update();
   requestAnimationFrame(animate);
-  const dt = clock.getDelta();
-  const t = clock.elapsedTime;
+  const dt = timer.getDelta();
+  const t = timer.getElapsed();
 
   robot.rotation.y += 0.35 * dt;
   antennaTip.scale.setScalar(1 + Math.sin(t * 4) * 0.18);

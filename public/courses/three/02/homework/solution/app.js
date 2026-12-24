@@ -94,11 +94,12 @@ const orbitLight = new THREE.PointLight(0xf472b6, 30, 12, 2);
 scene.add(orbitLight);
 
 // 7. 动画
-const clock = new THREE.Clock();
+const timer = new THREE.Timer();
 function animate() {
+  timer.update();
   requestAnimationFrame(animate);
-  const dt = clock.getDelta();
-  const t = clock.elapsedTime;
+  const dt = timer.getDelta();
+  const t = timer.getElapsed();
 
   halo.rotation.z += 1.2 * dt;
   core.rotation.y += 0.9 * dt;

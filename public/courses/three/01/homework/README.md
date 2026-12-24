@@ -22,7 +22,7 @@
 | 渲染管线完整     | 20   | Scene / Camera / Renderer 配置正确，画面可见且无滚动条                 |
 | 光照与材质       | 20   | 有环境光与方向光，核心材质有立体感与自发光                             |
 | 几何体组合       | 20   | 核心八面体 + 线框外壳 + 公转小球均可辨识                               |
-| 动画循环         | 25   | 使用 `requestAnimationFrame` 与 `clock.getDelta()`，自转/反转/公转流畅 |
+| 动画循环         | 25   | 使用 `requestAnimationFrame` 与 `timer.getDelta()`，自转/反转/公转流畅 |
 | 自适应与代码规范 | 15   | resize 处理完整，变量命名清晰，无控制台报错                            |
 
 ## 提交方式

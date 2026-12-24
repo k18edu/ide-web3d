@@ -95,11 +95,28 @@ export function detect3dEngines(files: WorkspaceFile[]) {
 }
 
 function inject3dCdn(document: Document, csp: HTMLMetaElement, engines: ReturnType<typeof detect3dEngines>) {
-  if (engines.three && !document.querySelector('script[type="importmap"]')) {
-    const importMap = document.createElement('script')
-    importMap.type = 'importmap'
-    importMap.textContent = JSON.stringify(threeImportMap)
-    csp.insertAdjacentElement('afterend', importMap)
+  if (engines.three) {
+    const existingMap = document.querySelector('script[type="importmap"]')
+    if (!existingMap) {
+      const importMap = document.createElement('script')
+      importMap.type = 'importmap'
+      importMap.textContent = JSON.stringify(threeImportMap)
+      csp.insertAdjacentElement('afterend', importMap)
+    } else {
+      // Prefer minified core files even when the workspace ships its own import map.
+      try {
+        const parsed = JSON.parse(existingMap.textContent ?? '{}') as { imports?: Record<string, string> }
+        const imports = parsed.imports
+        if (imports && typeof imports.three === 'string' && imports.three.includes('/three.module.js')) {
+          imports.three = imports.three.replace('/three.module.js', '/three.module.min.js')
+          const base = imports.three.slice(0, imports.three.lastIndexOf('/'))
+          imports[`${base}/three.core.js`] = `${base}/three.core.min.js`
+          existingMap.textContent = JSON.stringify(parsed)
+        }
+      } catch {
+        // Keep the user's import map untouched if it is not valid JSON.
+      }
+    }
   }
   if (engines.babylon) {
     const scriptName = (url: string) => (url.split('/').pop() ?? '').replace(/\.min\.js$/i, '.js').toLowerCase()
@@ -117,6 +134,27 @@ function inject3dCdn(document: Document, csp: HTMLMetaElement, engines: ReturnTy
       document.head.append(script)
     }
   }
+}
+
+/**
+ * Plain HTML workspaces with local JS files are inlined by buildWorkspacePreview
+ * directly; skipping the esbuild worker avoids a 14 MB compiler download and
+ * double execution for these projects (e.g. CDN-based 3D course examples).
+ */
+export function needsRuntimeBuild(files: WorkspaceFile[], htmlEntryPath?: string): boolean {
+  const html =
+    (htmlEntryPath ? files.find((file) => file.path === htmlEntryPath) : undefined) ??
+    files.find((file) => file.path.toLowerCase() === 'index.html') ??
+    files.find((file) => file.type === 'html')
+  if (!html) return true
+  const scripts = [...html.content.matchAll(/<script[^>]+src=["']([^"']+)["'][^>]*>/gi)].map((match) => match[1])
+  for (const source of scripts) {
+    if (isExternalUrl(source)) continue
+    const file = files.find((item) => item.path === resolvePath(source, html.path))
+    if (!file || file.type === 'asset') continue
+    if (/\.(tsx|ts|jsx)$/i.test(file.path)) return true
+  }
+  return false
 }
 
 export function buildWorkspacePreview(

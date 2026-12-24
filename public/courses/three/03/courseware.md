@@ -43,13 +43,14 @@ controls.update(); // 初始化目标方向
 ### 3. 动画循环设计
 
 ```js
-const clock = new THREE.Clock();
+const timer = new THREE.Timer();
 let paused = false;
 
 function animate() {
+  timer.update();
   requestAnimationFrame(animate);
-  const dt = Math.min(clock.getDelta(), 0.05); // 限制切回标签页时的超大时间步
-  const t = clock.elapsedTime;
+  const dt = Math.min(timer.getDelta(), 0.05); // 限制切回标签页时的超大时间步
+  const t = timer.getElapsed();
 
   if (!paused) {
     planet.rotation.y += speed * dt;
@@ -94,8 +95,9 @@ scene.add(new THREE.Points(geo, new THREE.PointsMaterial({ color: 0xffffff, size
 ```js
 let focusTarget = new THREE.Vector3(0, 0, 0);
 function animate() {
+  timer.update();
   requestAnimationFrame(animate);
-  const dt = clock.getDelta();
+  const dt = timer.getDelta();
   controls.target.lerp(focusTarget, 1 - Math.exp(-4 * dt));
   controls.update();
   renderer.render(scene, camera);
@@ -109,7 +111,7 @@ function animate() {
 | 报 `Failed to resolve module specifier 'three/addons/...'` | 缺少 importmap 中带尾斜杠的 `"three/addons/"` 映射。             |
 | 拖拽有惯性但停不下来 / 自动旋转无效                        | 未在每帧调用 `controls.update()`。                               |
 | 相机无法靠近或穿过地面                                     | `minDistance` 过大或 `maxPolarAngle` 限制；按需求调整。          |
-| 切回标签页后物体跳动                                       | 单帧 delta 过大；使用 `Math.min(clock.getDelta(), 0.05)`。       |
+| 切回标签页后物体跳动                                       | 单帧 delta 过大；使用 `Math.min(timer.getDelta(), 0.05)`。       |
 | 控制器不响应鼠标                                           | 第二个参数应传入 `renderer.domElement`，而不是 `document.body`。 |
 
 ## 五、练习提示

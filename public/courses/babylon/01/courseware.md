@@ -13,11 +13,11 @@
 
 ```html
 <canvas id="renderCanvas" style="width:100%;height:100%;display:block;touch-action:none"></canvas>
-<script src="https://cdn.babylonjs.com/babylon.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/babylonjs@9.40.0/babylon.js"></script>
 <script src="./app.js"></script>
 ```
 
-Babylon.js 的 CDN 版本是 UMD 脚本，加载后所有 API 都挂在全局 `BABYLON` 上，不需要 `import`。`touch-action: none` 可避免移动端手势与相机控制冲突。按需添加 GUI 时再引入 `https://cdn.babylonjs.com/gui/babylon.gui.min.js`。
+Babylon.js 的 CDN 版本是 UMD 脚本，加载后所有 API 都挂在全局 `BABYLON` 上，不需要 `import`。`touch-action: none` 可避免移动端手势与相机控制冲突。按需添加 GUI 时再引入 `https://cdn.jsdelivr.net/npm/babylonjs-gui@9.40.0/babylon.gui.min.js`。
 
 ### 2. Engine 与 Scene
 

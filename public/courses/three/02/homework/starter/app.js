@@ -69,11 +69,12 @@ const orbitLight = new THREE.PointLight(0xf472b6, 28, 12, 2);
 scene.add(orbitLight);
 
 // TODO 8: 动画中旋转光环、让核心上下浮动、让点光源绕塔公转
-const clock = new THREE.Clock();
+const timer = new THREE.Timer();
 function animate() {
+  timer.update();
   requestAnimationFrame(animate);
-  const dt = clock.getDelta();
-  const t = clock.elapsedTime;
+  const dt = timer.getDelta();
+  const t = timer.getElapsed();
 
   // halo.rotation.z += ...
   // core.position.y = ...

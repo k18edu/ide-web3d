@@ -100,11 +100,12 @@ window.addEventListener('keydown', (event) => {
 });
 
 // 动画循环：dt 限幅，帧率无关
-const clock = new THREE.Clock();
+const timer = new THREE.Timer();
 function animate() {
+  timer.update();
   requestAnimationFrame(animate);
-  const dt = Math.min(clock.getDelta(), 0.05);
-  const t = clock.elapsedTime;
+  const dt = Math.min(timer.getDelta(), 0.05);
+  const t = timer.getElapsed();
 
   sun.rotation.y += 0.2 * dt;
   corona.rotation.y -= 0.15 * dt;

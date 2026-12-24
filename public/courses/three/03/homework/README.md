@@ -11,7 +11,7 @@
 3. 场景中心放置一个 `TorusKnotGeometry` 主雕件，配合底座与 `GridHelper` 地面参考线。
 4. 添加 3 颗绕中心公转的卫星球，半径、角速度与颜色各不相同，并各自绘制一条轨道圆环。
 5. 用 `BufferGeometry` + `Points` 代码生成至少 200 个背景星点（不得使用图片）。
-6. 动画循环中用 `Math.min(clock.getDelta(), 0.05)` 限制时间步，用 `MathUtils.lerp` 或指数插值让主雕件做呼吸缩放；每帧调用 `controls.update()`。
+6. 动画循环中用 `Math.min(timer.getDelta(), 0.05)` 限制时间步，用 `MathUtils.lerp` 或指数插值让主雕件做呼吸缩放；每帧调用 `controls.update()`。
 7. 键盘交互：`Space` 暂停/恢复物体动画，`R` 切换 `controls.autoRotate`（控制器本身在暂停时仍可拖拽）。
 8. 监听 `resize`，同步相机宽高比与渲染器尺寸。
 

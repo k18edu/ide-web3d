@@ -108,12 +108,13 @@ window.addEventListener('keydown', (event) => {
 });
 
 // 6. 动画循环
-const clock = new THREE.Clock();
+const timer = new THREE.Timer();
 let breathScale = 1;
 function animate() {
+  timer.update();
   requestAnimationFrame(animate);
-  const dt = Math.min(clock.getDelta(), 0.05);
-  const t = clock.elapsedTime;
+  const dt = Math.min(timer.getDelta(), 0.05);
+  const t = timer.getElapsed();
 
   if (!paused) {
     centerpiece.rotation.y += 0.6 * dt;

@@ -82,12 +82,13 @@ let paused = false;
 
 // TODO 7: 动画循环：dt 限幅 ≤0.05；主雕件呼吸缩放（指数插值）与自转；
 // 卫星公转；每帧调用 controls.update() 与 renderer.render()
-const clock = new THREE.Clock();
+const timer = new THREE.Timer();
 let breathScale = 1;
 function animate() {
+  timer.update();
   requestAnimationFrame(animate);
-  const dt = Math.min(clock.getDelta(), 0.05);
-  const t = clock.elapsedTime;
+  const dt = Math.min(timer.getDelta(), 0.05);
+  const t = timer.getElapsed();
 
   if (!paused) {
     // centerpiece.rotation.y += ...

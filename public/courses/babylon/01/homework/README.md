@@ -6,7 +6,7 @@
 
 ## 具体要求
 
-1. 通过 `https://cdn.babylonjs.com/babylon.js` 加载引擎，取得 `canvas#renderCanvas` 并创建 `BABYLON.Engine` 与 `BABYLON.Scene`。
+1. 通过 `https://cdn.jsdelivr.net/npm/babylonjs@9.40.0/babylon.js` 加载引擎，取得 `canvas#renderCanvas` 并创建 `BABYLON.Engine` 与 `BABYLON.Scene`。
 2. 设置 `scene.clearColor` 为深色（使用 `BABYLON.Color4`，分量 0~1）。
 3. 创建 `ArcRotateCamera`，调用 `attachControl(canvas, true)`，设置 `lowerRadiusLimit` 与 `upperRadiusLimit`。
 4. 添加 `HemisphericLight` 与 `DirectionalLight`。
@@ -30,4 +30,4 @@
 
 - `Color3` / `Color4` 的取值范围是 0~1，不要写 0~255。
 - `mesh.parent = pivot` 后，子网格的 `position` 就是相对枢轴的局部坐标。
-- 预览时请在 IDE 中开启「网络资源」，允许从 cdn.babylonjs.com 加载引擎。
+- 预览时请在 IDE 中开启「网络资源」，允许从 jsDelivr CDN 按需加载 9.40.0 引擎。

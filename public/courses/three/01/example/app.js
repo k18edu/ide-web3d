@@ -53,11 +53,12 @@ grid.position.y = -1.9;
 scene.add(grid);
 
 // 7. 动画循环：使用 getDelta() 让速度与帧率无关
-const clock = new THREE.Clock();
+const timer = new THREE.Timer();
 function animate() {
+  timer.update();
   requestAnimationFrame(animate);
-  const dt = clock.getDelta();
-  const t = clock.elapsedTime;
+  const dt = timer.getDelta();
+  const t = timer.getElapsed();
 
   cube.rotation.x += 0.55 * dt;
   cube.rotation.y += 0.85 * dt;

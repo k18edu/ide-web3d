@@ -72,9 +72,10 @@ scene.add(cube);
 ### 6. 渲染循环与时间增量
 
 ```js
-const clock = new THREE.Clock();
+const timer = new THREE.Timer();
 function animate() {
-  const dt = clock.getDelta();
+  timer.update();
+  const dt = timer.getDelta();
   cube.rotation.x += 0.6 * dt;
   cube.rotation.y += 0.9 * dt;
   renderer.render(scene, camera);
@@ -107,7 +108,7 @@ window.addEventListener("resize", () => {
 | 画面全黑                                              | 未添加光源，或物体在相机视锥之外；先加 `AmbientLight` 并检查 `camera.position`。       |
 | 画布出现滚动条                                        | body 默认有 8px 外边距；设置 `html, body { margin: 0; overflow: hidden; }`。           |
 | 窗口缩放后图形变形                                    | 未同步 `camera.aspect` 或未调用 `updateProjectionMatrix()`。                           |
-| 旋转忽快忽慢                                          | 直接按帧加固定角度；改为乘以 `clock.getDelta()`。                                      |
+| 旋转忽快忽慢                                          | 直接按帧加固定角度；改为乘以 `timer.getDelta()`。                                      |
 
 ## 五、练习提示
 

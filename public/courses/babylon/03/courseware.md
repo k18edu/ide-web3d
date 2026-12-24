@@ -14,8 +14,8 @@
 除核心引擎外，按需引入 GUI 脚本（同样来自 CDN，无需打包）：
 
 ```html
-<script src="https://cdn.babylonjs.com/babylon.js"></script>
-<script src="https://cdn.babylonjs.com/gui/babylon.gui.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/babylonjs@9.40.0/babylon.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/babylonjs-gui@9.40.0/babylon.gui.min.js"></script>
 <script src="./app.js"></script>
 ```
 
