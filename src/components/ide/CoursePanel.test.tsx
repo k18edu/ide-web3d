@@ -105,8 +105,8 @@ describe("CoursePanel", () => {
 
     await user.click(screen.getByRole("button", { name: "Retry" }));
     expect(await screen.findByText(catalog[0].title)).toBeInTheDocument();
-    expect(screen.getByText("Three.js")).toBeInTheDocument();
-    expect(screen.getByText("Babylon.js")).toBeInTheDocument();
+    expect(screen.getAllByText("Three.js").length).toBeGreaterThan(0);
+    expect(screen.getAllByText("Babylon.js").length).toBeGreaterThan(0);
   });
 
   it("renders courseware and homework and loads example files into the workspace", async () => {
@@ -189,6 +189,24 @@ describe("CoursePanel", () => {
     resolveSource?.(responseFor("courses/three/01/example/app.js", false));
     expect(await screen.findByRole("alert")).toHaveTextContent("Unable to load the source files.");
     expect(replaceWorkspace).not.toHaveBeenCalled();
+  });
+
+  it("tracks completion progress and launches cases from the gallery", async () => {
+    const user = userEvent.setup();
+    localStorage.removeItem("web-ide:course-progress:v1");
+    renderPanel();
+    expect(await screen.findByText("0 / 2 completed")).toBeInTheDocument();
+
+    await user.click(await screen.findByText(catalog[0].title));
+    await user.click(screen.getByRole("button", { name: "Mark as completed" }));
+    await user.click(screen.getByRole("button", { name: "Back to courses" }));
+    expect(screen.getByText("1 / 2 completed")).toBeInTheDocument();
+    expect(localStorage.getItem("web-ide:course-progress:v1")).toContain("three-01");
+
+    await user.click(screen.getByRole("button", { name: "CASE GALLERY" }));
+    await user.click(screen.getAllByRole("button", { name: "Open case" })[0]);
+    await waitFor(() => expect(replaceWorkspace).toHaveBeenCalled());
+    expect(openPreview).toHaveBeenCalled();
   });
 
   it("resolves localized messages from i18next language or navigator language", () => {

@@ -1,0 +1,60 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>作业 06 - Thin Instances 波浪矩阵墙与 FPS 监控（起始）</title>
+    <style>
+      html,
+      body {
+        margin: 0;
+        height: 100%;
+        overflow: hidden;
+        background: #060b16;
+      }
+      #renderCanvas {
+        width: 100%;
+        height: 100%;
+        display: block;
+        touch-action: none;
+        outline: none;
+      }
+      .hint {
+        position: fixed;
+        left: 14px;
+        top: 12px;
+        z-index: 2;
+        color: #cbd5e1;
+        font:
+          12px/1.5 system-ui,
+          sans-serif;
+        background: rgba(15, 23, 42, 0.72);
+        border: 1px solid rgba(148, 163, 184, 0.25);
+        border-radius: 8px;
+        padding: 8px 12px;
+        pointer-events: none;
+      }
+      .status {
+        position: fixed;
+        left: 14px;
+        top: 70px;
+        z-index: 2;
+        color: #fde68a;
+        font:
+          12px/1.5 system-ui,
+          sans-serif;
+        background: rgba(15, 23, 42, 0.72);
+        border-radius: 8px;
+        padding: 6px 12px;
+        pointer-events: none;
+      }
+    </style>
+    <script src="https://cdn.jsdelivr.net/npm/babylonjs@9.40.0/babylon.js"></script>
+  </head>
+  <body>
+    <div class="hint" id="hud">作业 06 · 补全 app.js 中的 TODO</div>
+    <div class="status" id="status">等待拾取实例</div>
+    <canvas id="renderCanvas"></canvas>
+    <script src="./app.js"></script>
+  </body>
+</html>

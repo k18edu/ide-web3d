@@ -1,0 +1,74 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Babylon.js 04 - ParticleSystem 粒子系统与动画</title>
+    <style>
+      html,
+      body {
+        margin: 0;
+        height: 100%;
+        overflow: hidden;
+        background: #080b18;
+      }
+      #renderCanvas {
+        width: 100%;
+        height: 100%;
+        display: block;
+        touch-action: none;
+        outline: none;
+      }
+      .hint {
+        position: fixed;
+        left: 14px;
+        top: 12px;
+        z-index: 2;
+        color: #cbd5e1;
+        font:
+          12px/1.5 system-ui,
+          sans-serif;
+        background: rgba(15, 23, 42, 0.68);
+        border: 1px solid rgba(148, 163, 184, 0.25);
+        border-radius: 8px;
+        padding: 8px 12px;
+        pointer-events: none;
+      }
+      .hint b {
+        color: #fbbf24;
+      }
+      .controls {
+        position: fixed;
+        left: 14px;
+        bottom: 14px;
+        z-index: 3;
+        display: flex;
+        gap: 8px;
+      }
+      .controls button {
+        font:
+          12px/1.4 system-ui,
+          sans-serif;
+        color: #e2e8f0;
+        background: rgba(30, 41, 59, 0.9);
+        border: 1px solid rgba(148, 163, 184, 0.35);
+        border-radius: 8px;
+        padding: 7px 12px;
+        cursor: pointer;
+      }
+      .controls button:hover {
+        background: rgba(51, 65, 85, 0.95);
+      }
+    </style>
+    <script src="https://cdn.jsdelivr.net/npm/babylonjs@9.40.0/babylon.js"></script>
+  </head>
+  <body>
+    <div class="hint" id="hud"><b>Babylon.js 04</b> · ParticleSystem / DynamicTexture / Animation</div>
+    <div class="controls">
+      <button id="toggleBtn" type="button">暂停粒子</button>
+      <button id="burstBtn" type="button">爆发火花</button>
+    </div>
+    <canvas id="renderCanvas"></canvas>
+    <script src="./app.js"></script>
+  </body>
+</html>

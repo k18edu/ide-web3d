@@ -70,5 +70,77 @@
     "homework": "courses/babylon/03/homework/README.md",
     "starter": ["courses/babylon/03/homework/starter/index.html", "courses/babylon/03/homework/starter/app.js"],
     "solution": ["courses/babylon/03/homework/solution/index.html", "courses/babylon/03/homework/solution/app.js"]
+  },
+  {
+    "id": "three-04",
+    "engine": "three",
+    "title": "Three.js InstancedMesh 实例化渲染与性能",
+    "level": "进阶",
+    "summary": "用 1296 个实例做程序化波浪阵列，掌握 setMatrixAt、instanceMatrix.needsUpdate 与 draw calls 性能对比。",
+    "courseware": "courses/three/04/courseware.md",
+    "example": ["courses/three/04/example/index.html", "courses/three/04/example/app.js"],
+    "homework": "courses/three/04/homework/README.md",
+    "starter": ["courses/three/04/homework/starter/index.html", "courses/three/04/homework/starter/app.js"],
+    "solution": ["courses/three/04/homework/solution/index.html", "courses/three/04/homework/solution/app.js"]
+  },
+  {
+    "id": "three-05",
+    "engine": "three",
+    "title": "Three.js CanvasTexture 程序化纹理与 ShaderMaterial 入门",
+    "level": "进阶",
+    "summary": "用 Canvas 2D 绘制棋盘与渐变纹理，编写 vertex/fragment shader 实现波浪位移与菲涅尔辉光。",
+    "courseware": "courses/three/05/courseware.md",
+    "example": ["courses/three/05/example/index.html", "courses/three/05/example/app.js"],
+    "homework": "courses/three/05/homework/README.md",
+    "starter": ["courses/three/05/homework/starter/index.html", "courses/three/05/homework/starter/app.js"],
+    "solution": ["courses/three/05/homework/solution/index.html", "courses/three/05/homework/solution/app.js"]
+  },
+  {
+    "id": "three-06",
+    "engine": "three",
+    "title": "Three.js Raycaster 射线拾取与 3D 交互",
+    "level": "进阶",
+    "summary": "用 Raycaster 实现悬停高亮、点击换色与平面拖拽，配合 OrbitControls 与 Timer 动画。",
+    "courseware": "courses/three/06/courseware.md",
+    "example": ["courses/three/06/example/index.html", "courses/three/06/example/app.js"],
+    "homework": "courses/three/06/homework/README.md",
+    "starter": ["courses/three/06/homework/starter/index.html", "courses/three/06/homework/starter/app.js"],
+    "solution": ["courses/three/06/homework/solution/index.html", "courses/three/06/homework/solution/app.js"]
+  },
+  {
+    "id": "babylon-04",
+    "engine": "babylon",
+    "title": "Babylon.js 粒子系统：程序化粒子贴图、火焰与星尘动画",
+    "level": "进阶",
+    "summary": "用 DynamicTexture 绘制柔光与星芒贴图，组合 ParticleSystem 火焰/星尘，并结合 onBeforeRenderObservable 与 Animation 驱动动态效果。",
+    "courseware": "courses/babylon/04/courseware.md",
+    "example": ["courses/babylon/04/example/index.html", "courses/babylon/04/example/app.js"],
+    "homework": "courses/babylon/04/homework/README.md",
+    "starter": ["courses/babylon/04/homework/starter/index.html", "courses/babylon/04/homework/starter/app.js"],
+    "solution": ["courses/babylon/04/homework/solution/index.html", "courses/babylon/04/homework/solution/app.js"]
+  },
+  {
+    "id": "babylon-05",
+    "engine": "babylon",
+    "title": "Babylon.js PBR 进阶：DynamicTexture 程序化纹理与环境光照",
+    "level": "进阶",
+    "summary": "用 Canvas 绘制棋盘、条纹与标签纹理，掌握 PBRMaterial 的 albedoTexture、metallic、roughness 及程序化 IBL 环境光照。",
+    "courseware": "courses/babylon/05/courseware.md",
+    "example": ["courses/babylon/05/example/index.html", "courses/babylon/05/example/app.js"],
+    "homework": "courses/babylon/05/homework/README.md",
+    "starter": ["courses/babylon/05/homework/starter/index.html", "courses/babylon/05/homework/starter/app.js"],
+    "solution": ["courses/babylon/05/homework/solution/index.html", "courses/babylon/05/homework/solution/app.js"]
+  },
+  {
+    "id": "babylon-06",
+    "engine": "babylon",
+    "title": "Babylon.js Thin Instances 高性能实例化与性能监控",
+    "level": "进阶",
+    "summary": "用 thinInstanceSetBuffer 创建 1600 个实例并驱动波浪动画，掌握 getFps 性能监控与 thinInstancePickedIndex 单实例拾取。",
+    "courseware": "courses/babylon/06/courseware.md",
+    "example": ["courses/babylon/06/example/index.html", "courses/babylon/06/example/app.js"],
+    "homework": "courses/babylon/06/homework/README.md",
+    "starter": ["courses/babylon/06/homework/starter/index.html", "courses/babylon/06/homework/starter/app.js"],
+    "solution": ["courses/babylon/06/homework/solution/index.html", "courses/babylon/06/homework/solution/app.js"]
   }
 ]

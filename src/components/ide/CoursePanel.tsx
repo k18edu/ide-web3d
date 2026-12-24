@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
-import { ArrowLeft, ArrowRight, BookOpen, Code, GraduationCap, X } from "@phosphor-icons/react";
+import { ArrowLeft, ArrowRight, BookOpen, CheckCircle, Code, GraduationCap, Play, X } from "@phosphor-icons/react";
 import { MarkdownMessage } from "../MarkdownMessage";
 import { tCourse, tCourseValues } from "../../i18n/courseMessages";
 import { useIdeStore } from "../../stores/ide";
@@ -22,7 +22,28 @@ type Course = {
 };
 
 type SourceKind = "example" | "starter" | "solution";
+type CourseFilter = "all" | CourseEngine | "advanced";
+type ViewMode = "courses" | "cases";
 type Progress = { done: number; total: number };
+
+const PROGRESS_KEY = "web-ide:course-progress:v1";
+
+function loadCompleted(): string[] {
+  try {
+    const parsed: unknown = JSON.parse(localStorage.getItem(PROGRESS_KEY) ?? "[]");
+    return Array.isArray(parsed) ? parsed.filter((item): item is string => typeof item === "string") : [];
+  } catch {
+    return [];
+  }
+}
+
+function saveCompleted(ids: string[]) {
+  try {
+    localStorage.setItem(PROGRESS_KEY, JSON.stringify(ids));
+  } catch {
+    // Progress is best-effort; private browsing may block storage.
+  }
+}
 type DocsState = {
   courseId: string;
   courseware: string | null;
@@ -79,6 +100,9 @@ export function CoursePanel({ onClose }: { onClose: () => void }) {
   const [progress, setProgress] = useState<Progress | null>(null);
   const [actionFailed, setActionFailed] = useState(false);
   const [noticeCount, setNoticeCount] = useState<number | null>(null);
+  const [view, setView] = useState<ViewMode>("courses");
+  const [filter, setFilter] = useState<CourseFilter>("all");
+  const [completed, setCompleted] = useState<string[]>(loadCompleted);
   const locale = i18n.language;
   const text = (key: string) => tCourse(key, locale);
   const catalogLoading = catalog === null && !catalogFailed;
@@ -136,9 +160,20 @@ export function CoursePanel({ onClose }: { onClose: () => void }) {
     setProgress(null);
   };
 
-  const loadSources = async (kind: SourceKind) => {
-    if (!selected || busyKind) return;
-    const paths = selected[kind];
+  const toggleCompleted = () => {
+    if (!selected) return;
+    setCompleted((current) => {
+      const next = current.includes(selected.id)
+        ? current.filter((id) => id !== selected.id)
+        : [...current, selected.id];
+      saveCompleted(next);
+      return next;
+    });
+  };
+
+  const loadSources = async (kind: SourceKind, course: Course | null = selected) => {
+    if (!course || busyKind) return;
+    const paths = course[kind];
     if (!paths.length) return;
     setBusyKind(kind);
     setProgress({ done: 0, total: paths.length });
@@ -165,18 +200,33 @@ export function CoursePanel({ onClose }: { onClose: () => void }) {
     }
   };
 
+  const openCase = (course: Course) => {
+    setView("courses");
+    openCourse(course);
+    void loadSources("example", course);
+  };
+
+  const filtered = (catalog ?? []).filter((item) => {
+    if (filter === "advanced") return item.level !== "入门";
+    if (filter === "three" || filter === "babylon") return item.engine === filter;
+    return true;
+  });
   const groups: { engine: CourseEngine; label: string; items: Course[] }[] = [
     {
       engine: "three",
       label: tCourse("three", locale),
-      items: (catalog ?? []).filter((item) => item.engine === "three"),
+      items: filtered.filter((item) => item.engine === "three"),
     },
     {
       engine: "babylon",
       label: tCourse("babylon", locale),
-      items: (catalog ?? []).filter((item) => item.engine === "babylon"),
+      items: filtered.filter((item) => item.engine === "babylon"),
     },
   ];
+  const selectedIndex = catalog?.findIndex((item) => item.id === selected?.id) ?? -1;
+  const previousCourse = selectedIndex > 0 ? catalog?.[selectedIndex - 1] : undefined;
+  const nextCourse = selectedIndex >= 0 ? catalog?.[selectedIndex + 1] : undefined;
+  const doneCount = catalog ? catalog.filter((item) => completed.includes(item.id)).length : 0;
 
   return (
     <aside className="ui-surface fixed bottom-6 left-[52px] top-[54px] z-20 flex w-[min(360px,calc(100vw_-_52px))] flex-col overflow-hidden border-y-0 border-l-0 animate-[ui-slide-left_260ms_ease-out] max-[760px]:left-0 max-[760px]:top-[52px] max-[760px]:w-[min(360px,100vw)]">
@@ -195,6 +245,38 @@ export function CoursePanel({ onClose }: { onClose: () => void }) {
         </button>
       </header>
 
+      {catalog && (
+        <div className="shrink-0 border-b border-line bg-canvas-deep px-3 py-2">
+          <div className="flex items-center justify-between font-mono text-[9px] text-dim">
+            <span>{text("pathTitle")}</span>
+            <span>{tCourseValues("progress", { done: doneCount, total: catalog.length }, locale)}</span>
+          </div>
+          <div className="mt-1.5 h-1 w-full overflow-hidden rounded bg-line">
+            <div
+              className="h-full bg-accent transition-[width]"
+              style={{ width: `${catalog.length ? (doneCount / catalog.length) * 100 : 0}%` }}
+            />
+          </div>
+          <div className="mt-2 flex gap-1">
+            {(["courses", "cases"] as ViewMode[]).map((mode) => (
+              <button
+                key={mode}
+                className={`ui-control flex-1 justify-center px-2 py-1 font-mono text-[10px] ${
+                  view === mode && !selected ? "border-accent/50 text-accent-bright" : "text-dim"
+                }`}
+                onClick={() => {
+                  setView(mode);
+                  if (selected) backToList();
+                }}
+                aria-pressed={view === mode && !selected}
+              >
+                {text(mode === "courses" ? "coursesTab" : "cases")}
+              </button>
+            ))}
+          </div>
+        </div>
+      )}
+
       {selected ? (
         <>
           <div className="flex shrink-0 items-center gap-2 border-b border-line px-3 py-2">
@@ -207,8 +289,28 @@ export function CoursePanel({ onClose }: { onClose: () => void }) {
               <ArrowLeft size={12} />
               {text("back")}
             </button>
-            <span className="ml-auto rounded border border-line px-1.5 py-0.5 font-mono text-[9px] text-accent-bright">
+            <span className="rounded border border-line px-1.5 py-0.5 font-mono text-[9px] text-accent-bright">
               {selected.level}
+            </span>
+            <span className="ml-auto flex items-center gap-1">
+              {previousCourse && (
+                <button
+                  className="ui-control px-1.5 py-0.5 font-mono text-[9px] text-dim"
+                  onClick={() => openCourse(previousCourse)}
+                  title={previousCourse.title}
+                >
+                  {text("prevLesson")}
+                </button>
+              )}
+              {nextCourse && (
+                <button
+                  className="ui-control px-1.5 py-0.5 font-mono text-[9px] text-dim"
+                  onClick={() => openCourse(nextCourse)}
+                  title={nextCourse.title}
+                >
+                  {text("nextLesson")}
+                </button>
+              )}
             </span>
           </div>
           <div className="min-h-0 flex-1 overflow-auto px-3 py-3 text-[12px] leading-5 text-ink">
@@ -288,6 +390,16 @@ export function CoursePanel({ onClose }: { onClose: () => void }) {
                 {tCourseValues("loaded", { count: noticeCount }, locale)}
               </p>
             )}
+            <button
+              className={`ui-control mt-2 w-full justify-center px-2 py-1.5 text-[10px] ${
+                completed.includes(selected.id) ? "border-success/40 text-success" : "text-dim"
+              }`}
+              onClick={toggleCompleted}
+              aria-pressed={completed.includes(selected.id)}
+            >
+              <CheckCircle size={12} />
+              {text(completed.includes(selected.id) ? "markedDone" : "markDone")}
+            </button>
           </footer>
         </>
       ) : (
@@ -311,32 +423,80 @@ export function CoursePanel({ onClose }: { onClose: () => void }) {
               </button>
             </div>
           ) : (
-            groups.map((group) =>
-              group.items.length ? (
-                <section key={group.engine} className="border-b border-line">
-                  <div className="flex items-center justify-between px-3 py-2 font-mono text-[9px] tracking-[.08em] text-dim">
-                    <span>{group.label}</span>
-                    <span>{tCourseValues("courseCount", { count: group.items.length }, locale)}</span>
-                  </div>
-                  {group.items.map((course) => (
-                    <button
-                      key={course.id}
-                      className="ui-control block w-full px-3 py-2.5 text-left"
-                      onClick={() => openCourse(course)}
-                    >
-                      <span className="flex items-center gap-2">
+            <>
+              {view === "courses" && (
+                <div className="flex gap-1 border-b border-line px-3 py-2">
+                  {(["all", "three", "babylon", "advanced"] as CourseFilter[]).map((item) => {
+                    const label = item === "all" ? "filterAll" : item === "advanced" ? "filterAdvanced" : item;
+                    return (
+                      <button
+                        key={item}
+                        className={`ui-control flex-1 justify-center px-1.5 py-1 font-mono text-[9px] ${
+                          filter === item ? "border-accent/50 text-accent-bright" : "text-dim"
+                        }`}
+                        onClick={() => setFilter(item)}
+                        aria-pressed={filter === item}
+                      >
+                        {text(label)}
+                      </button>
+                    );
+                  })}
+                </div>
+              )}
+              {view === "cases"
+                ? (catalog ?? []).map((course) => (
+                    <div key={course.id} className="border-b border-line px-3 py-2.5">
+                      <div className="flex items-center gap-2">
                         <span className="min-w-0 flex-1 truncate text-[11px] font-medium text-ink">{course.title}</span>
                         <span className="shrink-0 rounded border border-line px-1.5 py-0.5 font-mono text-[9px] text-accent-bright">
-                          {course.level}
+                          {text(course.engine)}
                         </span>
-                        <ArrowRight size={11} className="shrink-0 text-faint" />
-                      </span>
-                      <span className="mt-1 block line-clamp-2 text-[10px] leading-4 text-dim">{course.summary}</span>
-                    </button>
-                  ))}
-                </section>
-              ) : null,
-            )
+                      </div>
+                      <p className="mb-2 mt-1 line-clamp-2 text-[10px] leading-4 text-dim">{course.summary}</p>
+                      <button
+                        className="ui-control px-2 py-1 font-mono text-[10px] text-ink disabled:opacity-45"
+                        disabled={busyKind !== null}
+                        onClick={() => openCase(course)}
+                      >
+                        <Play size={11} />
+                        {text("openCase")}
+                      </button>
+                    </div>
+                  ))
+                : groups.map((group) =>
+                    group.items.length ? (
+                      <section key={group.engine} className="border-b border-line">
+                        <div className="flex items-center justify-between px-3 py-2 font-mono text-[9px] tracking-[.08em] text-dim">
+                          <span>{group.label}</span>
+                          <span>{tCourseValues("courseCount", { count: group.items.length }, locale)}</span>
+                        </div>
+                        {group.items.map((course) => (
+                          <button
+                            key={course.id}
+                            className="ui-control block w-full px-3 py-2.5 text-left"
+                            onClick={() => openCourse(course)}
+                          >
+                            <span className="flex items-center gap-2">
+                              {completed.includes(course.id) && (
+                                <CheckCircle size={11} weight="fill" className="shrink-0 text-success" />
+                              )}
+                              <span className="min-w-0 flex-1 truncate text-[11px] font-medium text-ink">
+                                {course.title}
+                              </span>
+                              <span className="shrink-0 rounded border border-line px-1.5 py-0.5 font-mono text-[9px] text-accent-bright">
+                                {course.level}
+                              </span>
+                              <ArrowRight size={11} className="shrink-0 text-faint" />
+                            </span>
+                            <span className="mt-1 block line-clamp-2 text-[10px] leading-4 text-dim">
+                              {course.summary}
+                            </span>
+                          </button>
+                        ))}
+                      </section>
+                    ) : null,
+                  )}
+            </>
           )}
         </div>
       )}
