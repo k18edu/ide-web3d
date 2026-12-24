@@ -27,49 +27,13 @@
     "id": "three-03",
     "engine": "three",
     "title": "Three.js OrbitControls 交互与动画循环",
-    "level": "进阶",
+    "level": "入门",
     "summary": "接入 OrbitControls 实现轨道相机，结合 Clock 与缓动驱动多物体动画与阻尼交互。",
     "courseware": "courses/three/03/courseware.md",
     "example": ["courses/three/03/example/index.html", "courses/three/03/example/app.js"],
     "homework": "courses/three/03/homework/README.md",
     "starter": ["courses/three/03/homework/starter/index.html", "courses/three/03/homework/starter/app.js"],
     "solution": ["courses/three/03/homework/solution/index.html", "courses/three/03/homework/solution/app.js"]
-  },
-  {
-    "id": "babylon-01",
-    "engine": "babylon",
-    "title": "Babylon.js 入门：Engine、Scene 与 ArcRotateCamera",
-    "level": "入门",
-    "summary": "使用 CDN 全局 BABYLON 创建引擎、场景、弧旋转相机与基础程序化网格。",
-    "courseware": "courses/babylon/01/courseware.md",
-    "example": ["courses/babylon/01/example/index.html", "courses/babylon/01/example/app.js"],
-    "homework": "courses/babylon/01/homework/README.md",
-    "starter": ["courses/babylon/01/homework/starter/index.html", "courses/babylon/01/homework/starter/app.js"],
-    "solution": ["courses/babylon/01/homework/solution/index.html", "courses/babylon/01/homework/solution/app.js"]
-  },
-  {
-    "id": "babylon-02",
-    "engine": "babylon",
-    "title": "Babylon.js 光照、PBR 材质与阴影",
-    "level": "进阶",
-    "summary": "配置 PBRMaterial、环境光与 ShadowGenerator，打造带金属质感与投影的展示场景。",
-    "courseware": "courses/babylon/02/courseware.md",
-    "example": ["courses/babylon/02/example/index.html", "courses/babylon/02/example/app.js"],
-    "homework": "courses/babylon/02/homework/README.md",
-    "starter": ["courses/babylon/02/homework/starter/index.html", "courses/babylon/02/homework/starter/app.js"],
-    "solution": ["courses/babylon/02/homework/solution/index.html", "courses/babylon/02/homework/solution/app.js"]
-  },
-  {
-    "id": "babylon-03",
-    "engine": "babylon",
-    "title": "Babylon.js 拾取交互、动画与 GUI",
-    "level": "进阶",
-    "summary": "用场景拾取与 Animation 实现点击反馈，并通过 Babylon GUI 构建可交互的 2D 叠加面板。",
-    "courseware": "courses/babylon/03/courseware.md",
-    "example": ["courses/babylon/03/example/index.html", "courses/babylon/03/example/app.js"],
-    "homework": "courses/babylon/03/homework/README.md",
-    "starter": ["courses/babylon/03/homework/starter/index.html", "courses/babylon/03/homework/starter/app.js"],
-    "solution": ["courses/babylon/03/homework/solution/index.html", "courses/babylon/03/homework/solution/app.js"]
   },
   {
     "id": "three-04",
@@ -106,6 +70,42 @@
     "homework": "courses/three/06/homework/README.md",
     "starter": ["courses/three/06/homework/starter/index.html", "courses/three/06/homework/starter/app.js"],
     "solution": ["courses/three/06/homework/solution/index.html", "courses/three/06/homework/solution/app.js"]
+  },
+  {
+    "id": "babylon-01",
+    "engine": "babylon",
+    "title": "Babylon.js 入门：Engine、Scene 与 ArcRotateCamera",
+    "level": "入门",
+    "summary": "使用 CDN 全局 BABYLON 创建引擎、场景、弧旋转相机与基础程序化网格。",
+    "courseware": "courses/babylon/01/courseware.md",
+    "example": ["courses/babylon/01/example/index.html", "courses/babylon/01/example/app.js"],
+    "homework": "courses/babylon/01/homework/README.md",
+    "starter": ["courses/babylon/01/homework/starter/index.html", "courses/babylon/01/homework/starter/app.js"],
+    "solution": ["courses/babylon/01/homework/solution/index.html", "courses/babylon/01/homework/solution/app.js"]
+  },
+  {
+    "id": "babylon-02",
+    "engine": "babylon",
+    "title": "Babylon.js 光照、PBR 材质与阴影",
+    "level": "入门",
+    "summary": "配置 PBRMaterial、环境光与 ShadowGenerator，打造带金属质感与投影的展示场景。",
+    "courseware": "courses/babylon/02/courseware.md",
+    "example": ["courses/babylon/02/example/index.html", "courses/babylon/02/example/app.js"],
+    "homework": "courses/babylon/02/homework/README.md",
+    "starter": ["courses/babylon/02/homework/starter/index.html", "courses/babylon/02/homework/starter/app.js"],
+    "solution": ["courses/babylon/02/homework/solution/index.html", "courses/babylon/02/homework/solution/app.js"]
+  },
+  {
+    "id": "babylon-03",
+    "engine": "babylon",
+    "title": "Babylon.js 拾取交互、动画与 GUI",
+    "level": "入门",
+    "summary": "用场景拾取与 Animation 实现点击反馈，并通过 Babylon GUI 构建可交互的 2D 叠加面板。",
+    "courseware": "courses/babylon/03/courseware.md",
+    "example": ["courses/babylon/03/example/index.html", "courses/babylon/03/example/app.js"],
+    "homework": "courses/babylon/03/homework/README.md",
+    "starter": ["courses/babylon/03/homework/starter/index.html", "courses/babylon/03/homework/starter/app.js"],
+    "solution": ["courses/babylon/03/homework/solution/index.html", "courses/babylon/03/homework/solution/app.js"]
   },
   {
     "id": "babylon-04",
