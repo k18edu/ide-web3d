@@ -4,7 +4,7 @@
 
 - 从 `three/addons/controls/OrbitControls.js` 正确导入并使用轨道相机控制器。
 - 配置阻尼、缩放范围、俯仰角限制与自动旋转，提供舒适的鼠标/触摸交互。
-- 用 `THREE.Clock`、`MathUtils.lerp` 与缓动函数编写帧率无关、可暂停的动画循环。
+- 用 `THREE.Timer`（`timer.update()` / `timer.getDelta()`）、`MathUtils.lerp` 与缓动函数编写帧率无关、可暂停的动画循环。
 - 了解 `renderer.setAnimationLoop` 与 `requestAnimationFrame` 的区别与适用场景。
 
 ## 二、核心 API 讲解

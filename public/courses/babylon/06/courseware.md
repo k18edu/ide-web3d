@@ -5,7 +5,7 @@
 - 理解 Thin Instances 与普通 `InstancedMesh` 的区别：一次 draw call 渲染成百上千个实例，JS 侧不产生上千个对象。
 - 用 `thinInstanceSetBuffer` 直接填充 16 浮点列主序矩阵缓冲与 4 浮点颜色缓冲。
 - 在 `scene.onBeforeRenderObservable` 中修改矩阵缓冲驱动波浪动画，并调用 `thinInstanceBufferUpdated` 同步 GPU。
-- 使用 `scene.getEngine().getFps()` 做性能监控，开启 `thinInstanceEnablePicking` 并通过 `thinInstancePickedIndex` 拾取单个实例。
+- 使用 `scene.getEngine().getFps()` 做性能监控，开启 `thinInstanceEnablePicking` 并通过 `PickingInfo.thinInstanceIndex` 拾取单个实例。
 
 ## 二、核心 API 讲解
 
@@ -89,13 +89,13 @@ scene.onPointerObservable.add((pointerInfo) => {
   if (pointerInfo.type !== BABYLON.PointerEventTypes.POINTERPICK) return;
   const pick = pointerInfo.pickInfo;
   if (!pick || !pick.hit || pick.pickedMesh !== cell) return;
-  const idx = cell.thinInstancePickedIndex; // 命中的实例下标，-1 表示无效
+  const idx = pick.thinInstanceIndex; // 命中的实例下标，-1 表示无效
   if (idx < 0) return;
   console.log("点中第", idx, "个实例");
 });
 ```
 
-`thinInstancePickedIndex` 与 `matrices` / `colors` 中的下标 `i` 一一对应，因此可以直接用 `idx` 修改该实例的位置或颜色。若实例会大范围移动，需周期性调用 `thinInstanceRefreshBoundingInfo()` 更新包围盒，否则拾取的粗筛阶段可能漏判。
+`pick.thinInstanceIndex` 与 `matrices` / `colors` 中的下标 `i` 一一对应，因此可以直接用 `idx` 修改该实例的位置或颜色。若实例会大范围移动，需周期性调用 `thinInstanceRefreshBoundingInfo()` 更新包围盒，否则拾取的粗筛阶段可能漏判。
 
 ## 三、关键代码片段：整块缓冲一次上传
 
@@ -116,18 +116,18 @@ cell.thinInstanceRefreshBoundingInfo(true);
 
 ## 四、常见错误与排查
 
-| 现象                              | 原因与修正                                                                             |
-| --------------------------------- | -------------------------------------------------------------------------------------- |
-| 只看到一个方块或完全看不到        | 忘了 `thinInstanceSetBuffer("matrix", ...)`，或矩阵 stride 写错（必须为 16）。         |
-| 每帧改数组但画面不动              | `staticBuffer` 用了默认 `true`，或改完未调用 `thinInstanceBufferUpdated("matrix")`。   |
-| 点击实例没有反应                  | 未同时设置 `isPickable = true` 与 `thinInstanceEnablePicking = true`，或包围盒未刷新。 |
-| `thinInstancePickedIndex` 恒为 -1 | 网格不是 `cell`，或相机拖拽触发了非 `POINTERPICK` 事件；改用 `POINTERPICK` 判断。      |
-| 实例颜色不生效                    | color 缓冲 stride 应为 4 且长度 `COUNT * 4`，材质颜色会与每实例颜色相乘。              |
-| 实例有正有负缩放导致部分消失      | 混合正负行列式矩阵会破坏背面剔除；拆分到两个网格并设置不同 `sideOrientation`。         |
+| 现象                             | 原因与修正                                                                             |
+| -------------------------------- | -------------------------------------------------------------------------------------- |
+| 只看到一个方块或完全看不到       | 忘了 `thinInstanceSetBuffer("matrix", ...)`，或矩阵 stride 写错（必须为 16）。         |
+| 每帧改数组但画面不动             | `staticBuffer` 用了默认 `true`，或改完未调用 `thinInstanceBufferUpdated("matrix")`。   |
+| 点击实例没有反应                 | 未同时设置 `isPickable = true` 与 `thinInstanceEnablePicking = true`，或包围盒未刷新。 |
+| `pick.thinInstanceIndex` 恒为 -1 | 网格不是 `cell`，或相机拖拽触发了非 `POINTERPICK` 事件；改用 `POINTERPICK` 判断。      |
+| 实例颜色不生效                   | color 缓冲 stride 应为 4 且长度 `COUNT * 4`，材质颜色会与每实例颜色相乘。              |
+| 实例有正有负缩放导致部分消失     | 混合正负行列式矩阵会破坏背面剔除；拆分到两个网格并设置不同 `sideOrientation`。         |
 
 ## 五、练习提示
 
-1. 运行 `example/app.js`：观察 1600 个方块的波浪律动与 FPS 面板，点击任意方块看 `thinInstancePickedIndex` 与高亮反馈。
+1. 运行 `example/app.js`：观察 1600 个方块的波浪律动与 FPS 面板，点击任意方块看 `thinInstanceIndex` 与高亮反馈。
 2. 在 starter 中补全：矩阵/颜色缓冲构建、`thinInstanceSetBuffer`、波浪更新与 `thinInstanceBufferUpdated`、FPS 监控和 `thinInstanceEnablePicking` 拾取。
 3. 进阶尝试：用按钮切换 `cell.thinInstanceCount` 在 400 / 1600 / 6400 之间变化，记录 FPS；或把 wave 改成点击处向外扩散的涟漪。
 4. 注意性能：HUD 文本每 0.25 秒更新一次即可，每帧操作 DOM 会掩盖 Thin Instances 带来的性能收益。

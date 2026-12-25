@@ -6,7 +6,7 @@
 
 ## 具体要求
 
-1. 页面依次引入 `babylon.js` 与 `gui/babylon.gui.min.js`（均来自 `https://cdn.jsdelivr.net/npm/` 上的 babylonjs@9.40.0 与 babylonjs-gui@9.40.0）。
+1. 页面依次引入 `https://cdn.jsdelivr.net/npm/babylonjs@9.40.0/babylon.js` 与 `https://cdn.jsdelivr.net/npm/babylonjs-gui@9.40.0/babylon.gui.min.js`。
 2. 创建 Engine / Scene / ArcRotateCamera / 两盏光源，以及 3 个颜色不同的球体，均匀排成一排（x = -2.6、0、2.6），每个球体在 `metadata` 中保存名称与初始颜色。
 3. 创建 `BABYLON.GUI.AdvancedDynamicTexture.CreateFullscreenUI` 全屏 GUI：
    - `TextBlock` 标题与状态文本（显示当前选中的球体名称与点击次数）；

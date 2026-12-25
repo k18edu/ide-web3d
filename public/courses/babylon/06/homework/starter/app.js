@@ -54,7 +54,7 @@ for (let row = 0; row < GRID; row++) {
 // cell.isPickable = true; cell.thinInstanceEnablePicking = true; cell.thinInstanceRefreshBoundingInfo(true);
 
 const status = document.getElementById('status');
-// TODO 5: 监听 POINTERPICK，命中 cell 后读取 cell.thinInstancePickedIndex 并显示
+// TODO 5: 监听 POINTERPICK，命中 cell 后读取 pick.thinInstanceIndex（>= 0）并显示
 
 const hud = document.getElementById('hud');
 let time = 0;

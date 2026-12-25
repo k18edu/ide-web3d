@@ -4,22 +4,24 @@
 
 ## 课程结构
 
-课程清单位于 `public/courses/catalog.json`，共 12 课（Three.js 6 课 + Babylon.js 6 课），按 `入门 → 进阶` 递进：
+课程清单位于 `public/courses/catalog.json`，共 14 课（Three.js 7 课 + Babylon.js 7 课），按 `入门 → 进阶` 递进：
 
-| 编号       | 引擎       | 主题                                           | 级别 |
-| ---------- | ---------- | ---------------------------------------------- | ---- |
-| three-01   | Three.js   | 场景、相机、渲染器与旋转立方体                 | 入门 |
-| three-02   | Three.js   | 光照、材质、阴影与几何体组合                   | 入门 |
-| three-03   | Three.js   | OrbitControls 交互与动画循环                   | 入门 |
-| three-04   | Three.js   | InstancedMesh 实例化渲染与性能                 | 进阶 |
-| three-05   | Three.js   | CanvasTexture 程序化纹理与 ShaderMaterial 入门 | 进阶 |
-| three-06   | Three.js   | Raycaster 射线拾取与 3D 交互                   | 进阶 |
-| babylon-01 | Babylon.js | Engine、Scene 与 ArcRotateCamera               | 入门 |
-| babylon-02 | Babylon.js | 光照、PBR 材质与阴影                           | 入门 |
-| babylon-03 | Babylon.js | 拾取交互、动画与 GUI                           | 入门 |
-| babylon-04 | Babylon.js | ParticleSystem 粒子系统与动画                  | 进阶 |
-| babylon-05 | Babylon.js | DynamicTexture 程序化纹理与 PBR 进阶           | 进阶 |
-| babylon-06 | Babylon.js | Thin Instances 高性能实例化与性能监控          | 进阶 |
+| 编号       | 引擎       | 主题                                            | 级别 |
+| ---------- | ---------- | ----------------------------------------------- | ---- |
+| three-01   | Three.js   | 场景、相机、渲染器与旋转立方体                  | 入门 |
+| three-02   | Three.js   | 光照、材质、阴影与几何体组合                    | 入门 |
+| three-03   | Three.js   | OrbitControls 交互与动画循环                    | 入门 |
+| three-04   | Three.js   | InstancedMesh 实例化渲染与性能                  | 进阶 |
+| three-05   | Three.js   | CanvasTexture 程序化纹理与 ShaderMaterial 入门  | 进阶 |
+| three-06   | Three.js   | Raycaster 射线拾取与 3D 交互                    | 进阶 |
+| three-07   | Three.js   | EffectComposer / UnrealBloomPass 后期处理辉光   | 进阶 |
+| babylon-01 | Babylon.js | Engine、Scene 与 ArcRotateCamera                | 入门 |
+| babylon-02 | Babylon.js | 光照、PBR 材质与阴影                            | 入门 |
+| babylon-03 | Babylon.js | 拾取交互、动画与 GUI                            | 入门 |
+| babylon-04 | Babylon.js | 粒子系统：程序化粒子贴图、火焰与星尘动画        | 进阶 |
+| babylon-05 | Babylon.js | PBR 进阶：DynamicTexture 程序化纹理与环境光照   | 进阶 |
+| babylon-06 | Babylon.js | Thin Instances 高性能实例化与性能监控           | 进阶 |
+| babylon-07 | Babylon.js | GlowLayer / DefaultRenderingPipeline 辉光与景深 | 进阶 |
 
 每课包含 8 个文本文件，全部为纯文本源码，无二进制模型或贴图：
 
@@ -54,6 +56,8 @@ public/courses/<engine>/<nn>/
 - three.js `0.188.0`：`https://cdn.jsdelivr.net/npm/three@0.188.0/build/three.module.min.js`（经 importmap 映射 `three` 与 `three/addons/`，并把 `three.core.js` 重映射到压缩版）；动画统一使用 `THREE.Timer`，避免弃用的 `THREE.Clock`。
 - Babylon.js `9.40.0`：`https://cdn.jsdelivr.net/npm/babylonjs@9.40.0/babylon.js`（按需追加 `babylonjs-gui@9.40.0` / `babylonjs-loaders@9.40.0`）。
 - esbuild-wasm `0.28.2`：仅在构建 TypeScript/JSX 工作区时从 jsDelivr（备用 unpkg）加载；纯 HTML + JS 课程示例跳过该编译器，直接内联到预览 iframe。
+
+Service Worker 只预缓存应用外壳（约 1.7 MB），课程文件、语言语法包与运行时编译器均按需请求并以 `CacheFirst` 缓存，进一步降低首访 GitHub Pages 流量；`detect3dEngines` 仅分析预览入口及其引用的本地脚本，避免工作区中的无关代码片段触发 CDN 下载。
 
 相关实现：`src/utils/workspacePreview.ts`、`src/components/ide/PreviewPanel.tsx`、`src/workers/project-runtime.worker.ts`、`vite.config.ts`。
 

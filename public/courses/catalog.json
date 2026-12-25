@@ -28,7 +28,7 @@
     "engine": "three",
     "title": "Three.js OrbitControls 交互与动画循环",
     "level": "入门",
-    "summary": "接入 OrbitControls 实现轨道相机，结合 Clock 与缓动驱动多物体动画与阻尼交互。",
+    "summary": "接入 OrbitControls 实现轨道相机，结合 THREE.Timer 与缓动驱动多物体动画与阻尼交互。",
     "courseware": "courses/three/03/courseware.md",
     "example": ["courses/three/03/example/index.html", "courses/three/03/example/app.js"],
     "homework": "courses/three/03/homework/README.md",
@@ -136,11 +136,35 @@
     "engine": "babylon",
     "title": "Babylon.js Thin Instances 高性能实例化与性能监控",
     "level": "进阶",
-    "summary": "用 thinInstanceSetBuffer 创建 1600 个实例并驱动波浪动画，掌握 getFps 性能监控与 thinInstancePickedIndex 单实例拾取。",
+    "summary": "用 thinInstanceSetBuffer 创建 1600 个实例并驱动波浪动画，掌握 getFps 性能监控与 pick.thinInstanceIndex 单实例拾取。",
     "courseware": "courses/babylon/06/courseware.md",
     "example": ["courses/babylon/06/example/index.html", "courses/babylon/06/example/app.js"],
     "homework": "courses/babylon/06/homework/README.md",
     "starter": ["courses/babylon/06/homework/starter/index.html", "courses/babylon/06/homework/starter/app.js"],
     "solution": ["courses/babylon/06/homework/solution/index.html", "courses/babylon/06/homework/solution/app.js"]
+  },
+  {
+    "id": "three-07",
+    "engine": "three",
+    "title": "Three.js 后期处理：EffectComposer / RenderPass / UnrealBloomPass 辉光",
+    "level": "进阶",
+    "summary": "用 EffectComposer 串联 RenderPass、UnrealBloomPass 与 OutputPass，调节辉光阈值、强度与半径，配合 Timer 动画与开关对比。",
+    "courseware": "courses/three/07/courseware.md",
+    "example": ["courses/three/07/example/index.html", "courses/three/07/example/app.js"],
+    "homework": "courses/three/07/homework/README.md",
+    "starter": ["courses/three/07/homework/starter/index.html", "courses/three/07/homework/starter/app.js"],
+    "solution": ["courses/three/07/homework/solution/index.html", "courses/three/07/homework/solution/app.js"]
+  },
+  {
+    "id": "babylon-07",
+    "engine": "babylon",
+    "title": "Babylon.js 后期处理：GlowLayer / DefaultRenderingPipeline 辉光与景深",
+    "level": "进阶",
+    "summary": "用 GlowLayer 突出程序化自发光网格，配合 DefaultRenderingPipeline 调节辉光、景深与锐化，并通过 onBeforeRenderObservable 驱动动画。",
+    "courseware": "courses/babylon/07/courseware.md",
+    "example": ["courses/babylon/07/example/index.html", "courses/babylon/07/example/app.js"],
+    "homework": "courses/babylon/07/homework/README.md",
+    "starter": ["courses/babylon/07/homework/starter/index.html", "courses/babylon/07/homework/starter/app.js"],
+    "solution": ["courses/babylon/07/homework/solution/index.html", "courses/babylon/07/homework/solution/app.js"]
   }
 ]

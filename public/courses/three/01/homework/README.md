@@ -12,7 +12,7 @@
 4. 添加至少两盏光源：环境光 `AmbientLight` + 方向光 `DirectionalLight`。
 5. 添加一个 `OctahedronGeometry(1, 0)` 核心网格，材质使用 `MeshStandardMaterial`，带自发光（`emissive`）。
 6. 添加一个包裹核心的线框外壳（如 `IcosahedronGeometry(1.55, 1)`，`wireframe: true`），旋转方向与核心相反。
-7. 用 `THREE.Clock` 的 `getDelta()` 驱动核心自转、外壳反向自转，以及至少一颗小球绕核心公转。
+7. 用 `THREE.Timer` 的 `timer.update()` / `timer.getDelta()` 驱动核心自转、外壳反向自转，以及至少一颗小球绕核心公转。
 8. 监听 `resize`，同步 `camera.aspect`、`camera.updateProjectionMatrix()` 与 `renderer.setSize()`。
 
 ## 评分要点（共 100 分）

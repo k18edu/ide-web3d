@@ -49,17 +49,23 @@ export default defineConfig({
         clientsClaim: true,
         importScripts: [`${base}push-listener.js`],
         navigateFallback: 'index.html',
-        globPatterns: ['**/*.{html,js,css,svg,woff2,wasm}'],
-        // These tools are only needed after the user opens a preview or a
-        // TypeScript-family file. Keeping them out of first-install precache
-        // removes the multi-MB download gate while CacheFirst preserves them
-        // for subsequent offline use.
-        globIgnores: [
-          '**/assets/project-runtime.worker-*.js',
-          '**/assets/ts-language.worker-*.js',
-          '**/assets/typescript-*.js',
+        // Precache only the app shell and the editor used on first paint.
+        // Course files, language grammars, formatters, extra fonts and runtime
+        // workers are fetched on demand and retained by the CacheFirst rules
+        // below. This keeps the first-visit GitHub Pages download small while
+        // preserving offline access to everything the user actually opens.
+        globPatterns: [
+          '*.html',
+          'favicon.svg',
+          'logo.svg',
+          'icons/*.png',
+          'push-listener.js',
+          'assets/index-*.js',
+          'assets/index-*.css',
+          'assets/CodeEditor-*.js',
+          'assets/*-latin-wght-normal-*.woff2',
         ],
-        maximumFileSizeToCacheInBytes: 16 * 1024 * 1024,
+        maximumFileSizeToCacheInBytes: 2 * 1024 * 1024,
         runtimeCaching: [
           {
             urlPattern: /\/assets\/(?:project-runtime\.worker-|ts-language\.worker-|typescript-).*\.js$/i,
@@ -71,10 +77,21 @@ export default defineConfig({
             },
           },
           {
+            // Same-origin Vite hashed chunks and course text: immutable after
+            // build, so CacheFirst avoids repeat requests to GitHub Pages.
+            urlPattern: /\/assets\/|\/courses\//i,
+            handler: 'CacheFirst',
+            options: {
+              cacheName: 'app-on-demand-assets',
+              cacheableResponse: { statuses: [0, 200] },
+              expiration: { maxEntries: 200, maxAgeSeconds: 60 * 60 * 24 * 365 },
+            },
+          },
+          {
             // Version-pinned CDN assets (esbuild wasm, three.js, Babylon.js).
             // Loaded only when needed and cached after first use.
             urlPattern:
-              /^https:\/\/(?:cdn\.jsdelivr\.net|unpkg\.com)\/npm\/(?:three|babylonjs|babylonjs-loaders|babylonjs-gui|esbuild-wasm)@\d[^/]*\//i,
+              /^https:\/\/(?:cdn\.jsdelivr\.net|unpkg\.com)\/npm\/(?:@babylonjs\/[\w-]+|three|babylonjs|babylonjs-loaders|babylonjs-gui|esbuild-wasm)@\d[^/]*\//i,
             handler: 'CacheFirst',
             options: {
               cacheName: 'cdn-on-demand-libs',
@@ -91,19 +108,6 @@ export default defineConfig({
               cacheableResponse: { statuses: [0, 200] },
               expiration: { maxEntries: 20, maxAgeSeconds: 60 * 60 * 24 * 7 },
             },
-          },
-          {
-            urlPattern: /^https:\/\/font\.alnk\.cn\/.*/i,
-            handler: 'StaleWhileRevalidate',
-            options: {
-              cacheName: 'domestic-font-stylesheets',
-              expiration: { maxEntries: 8, maxAgeSeconds: 60 * 60 * 24 * 30 },
-            },
-          },
-          {
-            urlPattern: /^https:\/\/fonts\.gstatic\.com\/.*/i,
-            handler: 'CacheFirst',
-            options: { cacheName: 'font-files', expiration: { maxEntries: 16, maxAgeSeconds: 60 * 60 * 24 * 365 } },
           },
         ],
       },

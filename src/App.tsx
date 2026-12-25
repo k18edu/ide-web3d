@@ -23,6 +23,7 @@ import { useIdeStore } from "./stores/ide";
 import { useSettingsStore } from "./stores/useSettingsStore";
 import type { SettingsSection } from "./types/settings";
 import { assetFromBrowserFile } from "./utils/workspaceAsset";
+import { starterFiles } from "./data/workspace";
 import { loadAppMode, saveAppMode, type AppMode } from "./utils/appMode";
 
 const PreviewPanel = lazy(() =>
@@ -108,7 +109,16 @@ export default function App() {
   } = useIdeStore();
 
   useEffect(() => {
-    void hydrateWorkspace();
+    void hydrateWorkspace().catch(() => {
+      // OPFS can be unavailable (private browsing, restricted iframe). Fall back
+      // to the in-memory starter workspace instead of hanging on "loading".
+      useIdeStore.setState({
+        isHydrating: false,
+        storageMode: "memory",
+        files: starterFiles,
+        activeId: starterFiles[0]?.id ?? "",
+      });
+    });
   }, [hydrateWorkspace]);
 
   useEffect(

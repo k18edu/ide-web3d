@@ -75,14 +75,32 @@ function inlineAssetUrls(content: string, from: string, files: WorkspaceFile[]) 
   })
 }
 
-export function detect3dEngines(files: WorkspaceFile[]) {
+/**
+ * Inspect only the preview entry and the local scripts it actually loads, so
+ * unrelated 3D snippets elsewhere in the workspace never trigger CDN downloads.
+ */
+export function detect3dEngines(files: WorkspaceFile[], htmlEntryPath?: string) {
+  const html =
+    (htmlEntryPath ? files.find((file) => file.path === htmlEntryPath) : undefined) ??
+    files.find((file) => file.path.toLowerCase() === 'index.html') ??
+    files.find((file) => file.type === 'html')
+  const sources = html ? [html.content] : []
+  if (html) {
+    for (const [, src] of html.content.matchAll(/<script[^>]+src=["']([^"']+)["'][^>]*>/gi)) {
+      if (isExternalUrl(src)) continue
+      const script = files.find((item) => item.path === resolvePath(src, html.path) && item.type !== 'asset')
+      if (script) sources.push(script.content)
+    }
+  } else {
+    for (const file of files) {
+      if (file.type !== 'asset') sources.push(file.content)
+    }
+  }
   let three = false
   let babylon = false
   let babylonLoaders = false
   let babylonGui = false
-  for (const file of files) {
-    if (file.type === 'asset') continue
-    const content = file.content
+  for (const content of sources) {
     if (/from\s*['"]three(?:\/|['"])|<script[^>]*type=["']importmap["'][\s\S]{0,800}["']three["']/i.test(content))
       three = true
     if (/\bBABYLON\.|from\s*['"]@babylonjs\//.test(content)) {
@@ -263,7 +281,7 @@ export function buildWorkspacePreview(
     style.textContent = runtime.css
     document.head.append(style)
   }
-  const engines = detect3dEngines(files)
+  const engines = detect3dEngines(files, htmlEntryPath)
   const uses3d = engines.three || engines.babylon
   if (uses3d && !allowNetwork) diagnostics.push({ level: 'warning', code: 'networkRequiredFor3D' })
   const csp = document.createElement('meta')

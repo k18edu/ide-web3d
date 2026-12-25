@@ -58,10 +58,6 @@ export function PreviewPanel({ isOpen, files, version, onClose, onRun }: Preview
   const [activeTab, setActiveTab] = useState<"console" | "problems" | "inspector">("console");
   const [autoRefresh, setAutoRefresh] = useState(true);
   const [networkOverride, setNetworkOverride] = useState<boolean | null>(null);
-  const engines = useMemo(() => detect3dEngines(files), [files]);
-  // 3D course examples load three.js / Babylon.js from CDN on demand; enable
-  // network automatically unless the user explicitly toggled the switch.
-  const allowNetwork = networkOverride ?? (engines.three || engines.babylon);
   const [requestedEntryPath, setRequestedEntryPath] = useState<string | null>(null);
   const [zoom, setZoom] = useState(100);
   const [inspectMode, setInspectMode] = useState(false);
@@ -77,12 +73,24 @@ export function PreviewPanel({ isOpen, files, version, onClose, onRun }: Preview
     requestedEntryPath && htmlEntries.some((file) => file.path === requestedEntryPath)
       ? requestedEntryPath
       : (htmlEntries.find((file) => file.path.toLowerCase() === "index.html")?.path ?? htmlEntries[0]?.path);
+  const engines = useMemo(() => detect3dEngines(files, htmlEntryPath), [files, htmlEntryPath]);
+  // 3D course examples load three.js / Babylon.js from CDN on demand; enable
+  // network automatically unless the user explicitly toggled the switch.
+  const allowNetwork = networkOverride ?? (engines.three || engines.babylon);
   const source = useMemo(
     () => buildWorkspacePreview(files, { allowNetwork, runtime, htmlEntryPath }),
     [allowNetwork, files, htmlEntryPath, runtime],
   );
   const [preview, setPreview] = useState(source);
   const [isUpdating, setIsUpdating] = useState(false);
+  const previewKey = useMemo(() => {
+    let hash = 2166136261;
+    for (let i = 0; i < preview.document.length; i++) {
+      hash ^= preview.document.charCodeAt(i);
+      hash = Math.imul(hash, 16777619);
+    }
+    return `${version}-${hash.toString(36)}-${viewport}-${htmlEntryPath}`;
+  }, [preview.document, version, viewport, htmlEntryPath]);
 
   useEffect(() => {
     let errorTimer: number | undefined;
@@ -347,7 +355,7 @@ export function PreviewPanel({ isOpen, files, version, onClose, onRun }: Preview
           >
             <iframe
               ref={iframe}
-              key={`${version}-${preview.document.length}-${viewport}-${htmlEntryPath}`}
+              key={previewKey}
               className="h-full min-h-[180px] w-full border-0"
               title={t("livePreview")}
               sandbox="allow-scripts"

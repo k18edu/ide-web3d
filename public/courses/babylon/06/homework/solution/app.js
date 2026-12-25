@@ -67,11 +67,11 @@ scene.onPointerObservable.add((pointerInfo) => {
   if (pointerInfo.type !== BABYLON.PointerEventTypes.POINTERPICK) return;
   const pick = pointerInfo.pickInfo;
   if (!pick || !pick.hit || pick.pickedMesh !== cell) return;
-  const idx = cell.thinInstancePickedIndex;
-  if (idx == null || idx < 0) return;
+  const idx = pick.thinInstanceIndex;
+  if (idx < 0) return;
   highlightIndex = idx;
   highlightTimer = 1.0;
-  status.textContent = '已拾取 thinInstancePickedIndex = ' + idx +
+  status.textContent = '已拾取 thinInstanceIndex = ' + idx +
     ' · 网格坐标 (' + (idx % GRID) + ', ' + Math.floor(idx / GRID) + ')';
 });
 

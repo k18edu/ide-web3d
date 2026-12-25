@@ -213,7 +213,7 @@ npm run build
 
 欢迎提交 Bug 报告、改进建议、文档修正和代码贡献。开始前请阅读：
 
-- [Web 3D 课程教学指南](docs/COURSES.md)（12 课 three.js / Babylon.js 教程、案例、课件与作业）
+- [Web 3D 课程教学指南](docs/COURSES.md)（14 课 three.js / Babylon.js 教程、案例、课件与作业）
 - [贡献指南](docs/CONTRIBUTING.md)
 - [行为准则](docs/CODE_OF_CONDUCT.md)
 - [安全政策](docs/SECURITY.md)
