@@ -19,7 +19,7 @@ Web IDE 将编辑器、文件工作区、浏览器沙盒终端与 PWA 能力组�
 - **双端体验**：桌面端可拖拽调整资源管理器、预览和终端尺寸；窄屏下改为适配移动端的覆盖式面板。
 - **国际化与 PWA**：界面支持中文和英文；支持安装、离线缓存与新版本提示。
 - **按需加载**：编辑器语言、终端、预览和命令面板均采用 `React.lazy` 与 `Suspense` 拆分；three.js、Babylon.js 与 esbuild-wasm 从版本锁定的 CDN 按需加载，避免推送大体积文件到 GitHub Pages。
-- **Web 3D 课程教学**：内置 12 门 three.js / Babylon.js 课程（教程课件、可运行案例、作业起始代码与参考答案），支持学习路径、案例库、完成进度与一键载入工作区即时预览，详见 [课程教学指南](docs/COURSES.md)。
+- **Web 3D 课程教学**：内置 25 门 three.js / Babylon.js / GLSL Shader / WebGPU 课程（教程课件、可运行案例、作业起始代码与参考答案），支持学习路径、案例库、完成进度与一键载入工作区即时预览，详见 [课程教学指南](docs/COURSES.md)。
 - **本地 Git 与 CI 集成**：浏览器端 Git 支持初始化、暂存、提交、分支和历史；GitHub Actions 面板可在 IDE 内查看工作流运行与任务（jobs）的实时状态、流式查看任务日志（自动清理 ANSI、吸底滚动、失败行高亮定位），运行进行中时自动刷新，令牌仅保留在当前会话。AI Agent 可通过只读工具自主查询 CI 状态、定位失败任务并读取日志摘录辅助修复。
 - **Agent 工具接口**：以 JSON Schema 暴露安全的工作区与浏览器沙盒终端工具，支持读取、搜索、写入、精确编辑、移动、删除和受限命令执行，带统一结果、路径边界和写入前置条件；Agent 可维护会话级待办计划并在需要决策时向用户提问。
 - **多提供商 AI 与 SOLO 模式**：支持 OpenAI 兼容、Anthropic Messages、Google Gemini 及自定义 API 地址/模型；可在完整 IDE 与沉浸式 SOLO 对话界面之间切换，采用会话级 BYOK，密钥不进入任何持久化存储。
@@ -213,7 +213,7 @@ npm run build
 
 欢迎提交 Bug 报告、改进建议、文档修正和代码贡献。开始前请阅读：
 
-- [Web 3D 课程教学指南](docs/COURSES.md)（14 课 three.js / Babylon.js 教程、案例、课件与作业）
+- [Web 3D 课程教学指南](docs/COURSES.md)（25 课 three.js / Babylon.js / GLSL Shader / WebGPU 教程、案例、课件与作业）
 - [贡献指南](docs/CONTRIBUTING.md)
 - [行为准则](docs/CODE_OF_CONDUCT.md)
 - [安全政策](docs/SECURITY.md)

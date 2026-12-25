@@ -33,6 +33,30 @@ const catalog = [
     starter: ["courses/babylon/01/homework/starter/index.html", "courses/babylon/01/homework/starter/app.js"],
     solution: ["courses/babylon/01/homework/solution/index.html", "courses/babylon/01/homework/solution/app.js"],
   },
+  {
+    id: "shader-01",
+    engine: "shader",
+    title: "Shader 01：WebGL2 与第一个 GLSL 着色器",
+    level: "入门",
+    summary: "用纯 WebGL2 编译顶点与片元着色器。",
+    courseware: "courses/shader/01/courseware.md",
+    example: ["courses/shader/01/example/index.html", "courses/shader/01/example/app.js"],
+    homework: "courses/shader/01/homework/README.md",
+    starter: ["courses/shader/01/homework/starter/index.html", "courses/shader/01/homework/starter/app.js"],
+    solution: ["courses/shader/01/homework/solution/index.html", "courses/shader/01/homework/solution/app.js"],
+  },
+  {
+    id: "webgpu-01",
+    engine: "webgpu",
+    title: "WebGPU 01：初始化与第一个三角形",
+    level: "入门",
+    summary: "用 WGSL 与 WebGPU 渲染管线绘制全屏三角形。",
+    courseware: "courses/webgpu/01/courseware.md",
+    example: ["courses/webgpu/01/example/index.html", "courses/webgpu/01/example/app.js"],
+    homework: "courses/webgpu/01/homework/README.md",
+    starter: ["courses/webgpu/01/homework/starter/index.html", "courses/webgpu/01/homework/starter/app.js"],
+    solution: ["courses/webgpu/01/homework/solution/index.html", "courses/webgpu/01/homework/solution/app.js"],
+  },
 ];
 
 const texts: Record<string, string> = {
@@ -45,6 +69,10 @@ const texts: Record<string, string> = {
   "courses/three/01/homework/starter/app.js": "console.log('starter')",
   "courses/three/01/homework/solution/index.html": "<html><body>solution</body></html>",
   "courses/three/01/homework/solution/app.js": "console.log('solution')",
+  "courses/shader/01/courseware.md": "# Shader 课件标题\n\n课件正文",
+  "courses/shader/01/homework/README.md": "# Shader 作业标题\n\n作业正文",
+  "courses/webgpu/01/courseware.md": "# WebGPU 课件标题\n\n课件正文",
+  "courses/webgpu/01/homework/README.md": "# WebGPU 作业标题\n\n作业正文",
 };
 
 function responseFor(path: string, ok = true): Response {
@@ -195,18 +223,42 @@ describe("CoursePanel", () => {
     const user = userEvent.setup();
     localStorage.removeItem("web-ide:course-progress:v1");
     renderPanel();
-    expect(await screen.findByText("0 / 2 completed")).toBeInTheDocument();
+    expect(await screen.findByText("0 / 4 completed")).toBeInTheDocument();
 
     await user.click(await screen.findByText(catalog[0].title));
     await user.click(screen.getByRole("button", { name: "Mark as completed" }));
     await user.click(screen.getByRole("button", { name: "Back to courses" }));
-    expect(screen.getByText("1 / 2 completed")).toBeInTheDocument();
+    expect(screen.getByText("1 / 4 completed")).toBeInTheDocument();
     expect(localStorage.getItem("web-ide:course-progress:v1")).toContain("three-01");
 
     await user.click(screen.getByRole("button", { name: "CASE GALLERY" }));
     await user.click(screen.getAllByRole("button", { name: "Open case" })[0]);
     await waitFor(() => expect(replaceWorkspace).toHaveBeenCalled());
     expect(openPreview).toHaveBeenCalled();
+  });
+
+  it("groups and filters shader courses", async () => {
+    const user = userEvent.setup();
+    renderPanel();
+    expect(await screen.findByText(catalog[2].title)).toBeInTheDocument();
+    expect(screen.getAllByText("GLSL Shader").length).toBeGreaterThan(0);
+
+    await user.click(screen.getByRole("button", { name: "GLSL Shader" }));
+    expect(screen.getByText(catalog[2].title)).toBeInTheDocument();
+    expect(screen.queryByText(catalog[0].title)).not.toBeInTheDocument();
+    expect(screen.queryByText(catalog[1].title)).not.toBeInTheDocument();
+  });
+
+  it("groups and filters webgpu courses", async () => {
+    const user = userEvent.setup();
+    renderPanel();
+    expect(await screen.findByText(catalog[3].title)).toBeInTheDocument();
+    expect(screen.getAllByText("WebGPU").length).toBeGreaterThan(0);
+
+    await user.click(screen.getByRole("button", { name: "WebGPU" }));
+    expect(screen.getByText(catalog[3].title)).toBeInTheDocument();
+    expect(screen.queryByText(catalog[0].title)).not.toBeInTheDocument();
+    expect(screen.queryByText(catalog[2].title)).not.toBeInTheDocument();
   });
 
   it("resolves localized messages from i18next language or navigator language", () => {

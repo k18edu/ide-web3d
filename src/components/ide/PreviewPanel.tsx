@@ -359,6 +359,7 @@ export function PreviewPanel({ isOpen, files, version, onClose, onRun }: Preview
               className="h-full min-h-[180px] w-full border-0"
               title={t("livePreview")}
               sandbox="allow-scripts"
+              allow="webgpu *"
               srcDoc={preview.document}
               onLoad={sendInspectMode}
             />

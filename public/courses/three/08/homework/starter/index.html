@@ -1,0 +1,91 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>作业 08 - 星际巡航</title>
+    <style>
+      html,
+      body {
+        margin: 0;
+        height: 100%;
+        overflow: hidden;
+        background: #050914;
+      }
+      canvas {
+        display: block;
+        width: 100%;
+        height: 100%;
+      }
+      .hint {
+        position: fixed;
+        left: 14px;
+        top: 12px;
+        z-index: 2;
+        color: #cbd5e1;
+        font:
+          12px/1.6 system-ui,
+          sans-serif;
+        background: rgba(15, 23, 42, 0.76);
+        border: 1px solid rgba(148, 163, 184, 0.25);
+        border-radius: 8px;
+        padding: 8px 12px;
+        pointer-events: none;
+      }
+      .hint b {
+        color: #38bdf8;
+      }
+      .hint kbd {
+        background: #1e293b;
+        border-radius: 3px;
+        padding: 0 5px;
+        font: 11px monospace;
+        color: #fbbf24;
+      }
+      .status {
+        color: #34d399;
+        font-family: monospace;
+      }
+      .controls {
+        position: fixed;
+        left: 14px;
+        bottom: 14px;
+        z-index: 3;
+        display: flex;
+        gap: 8px;
+      }
+      .controls button {
+        font:
+          12px/1.4 system-ui,
+          sans-serif;
+        color: #e2e8f0;
+        background: rgba(30, 41, 59, 0.9);
+        border: 1px solid rgba(148, 163, 184, 0.35);
+        border-radius: 8px;
+        padding: 7px 12px;
+        cursor: pointer;
+      }
+    </style>
+    <script type="importmap">
+      {
+        "imports": {
+          "three": "https://cdn.jsdelivr.net/npm/three@0.188.0/build/three.module.min.js",
+          "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.188.0/examples/jsm/",
+          "https://cdn.jsdelivr.net/npm/three@0.188.0/build/three.core.js": "https://cdn.jsdelivr.net/npm/three@0.188.0/build/three.core.min.js"
+        }
+      }
+    </script>
+  </head>
+  <body>
+    <div class="hint">
+      <b>作业 08</b> · 补全 app.js 中的 TODO，做出沿轨道飞行的飞船<br />
+      拖拽旋转视角 · 滚轮缩放 · <kbd>C</kbd> 切换跟随 · <kbd>Space</kbd> 暂停飞行<br />
+      <span class="status" id="status">等待补全…</span>
+    </div>
+    <div class="controls">
+      <button id="cameraBtn" type="button">切换相机模式</button>
+      <button id="pauseBtn" type="button">暂停飞行</button>
+    </div>
+    <script type="module" src="./app.js"></script>
+  </body>
+</html>

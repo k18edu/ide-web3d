@@ -6,7 +6,7 @@ import { tCourse, tCourseValues } from "../../i18n/courseMessages";
 import { useIdeStore } from "../../stores/ide";
 import type { FileType } from "../../types/workspace";
 
-type CourseEngine = "three" | "babylon";
+type CourseEngine = "three" | "babylon" | "shader" | "webgpu";
 
 type Course = {
   id: string;
@@ -208,7 +208,7 @@ export function CoursePanel({ onClose }: { onClose: () => void }) {
 
   const filtered = (catalog ?? []).filter((item) => {
     if (filter === "advanced") return item.level !== "入门";
-    if (filter === "three" || filter === "babylon") return item.engine === filter;
+    if (filter !== "all") return item.engine === filter;
     return true;
   });
   const groups: { engine: CourseEngine; label: string; items: Course[] }[] = [
@@ -222,6 +222,16 @@ export function CoursePanel({ onClose }: { onClose: () => void }) {
       label: tCourse("babylon", locale),
       items: filtered.filter((item) => item.engine === "babylon"),
     },
+    {
+      engine: "shader",
+      label: tCourse("shader", locale),
+      items: filtered.filter((item) => item.engine === "shader"),
+    },
+    {
+      engine: "webgpu",
+      label: tCourse("webgpu", locale),
+      items: filtered.filter((item) => item.engine === "webgpu"),
+    },
   ];
   const selectedIndex = catalog?.findIndex((item) => item.id === selected?.id) ?? -1;
   const previousCourse = selectedIndex > 0 ? catalog?.[selectedIndex - 1] : undefined;
@@ -229,7 +239,7 @@ export function CoursePanel({ onClose }: { onClose: () => void }) {
   const doneCount = catalog ? catalog.filter((item) => completed.includes(item.id)).length : 0;
 
   return (
-    <aside className="ui-surface fixed bottom-6 left-[52px] top-[54px] z-20 flex w-[min(360px,calc(100vw_-_52px))] flex-col overflow-hidden border-y-0 border-l-0 animate-[ui-slide-left_260ms_ease-out] max-[760px]:left-0 max-[760px]:top-[52px] max-[760px]:w-[min(360px,100vw)]">
+    <aside className="ui-surface fixed bottom-6 left-[52px] top-[54px] z-20 flex w-[min(440px,calc(100vw_-_52px))] flex-col overflow-hidden border-y-0 border-l-0 animate-[ui-slide-left_260ms_ease-out] max-[760px]:left-0 max-[760px]:top-[52px] max-[760px]:w-[min(440px,100vw)]">
       <header className="flex h-[43px] shrink-0 items-center justify-between border-b border-line px-3 font-mono text-[10px] tracking-[.1em] text-dim">
         <span className="flex items-center gap-2">
           <BookOpen size={13} />
@@ -262,7 +272,7 @@ export function CoursePanel({ onClose }: { onClose: () => void }) {
               <button
                 key={mode}
                 className={`ui-control flex-1 justify-center px-2 py-1 font-mono text-[10px] ${
-                  view === mode && !selected ? "border-accent/50 text-accent-bright" : "text-dim"
+                  view === mode && !selected ? "border-accent/50 bg-accent/15 text-accent-bright" : "text-dim"
                 }`}
                 onClick={() => {
                   setView(mode);
@@ -392,7 +402,7 @@ export function CoursePanel({ onClose }: { onClose: () => void }) {
             )}
             <button
               className={`ui-control mt-2 w-full justify-center px-2 py-1.5 text-[10px] ${
-                completed.includes(selected.id) ? "border-success/40 text-success" : "text-dim"
+                completed.includes(selected.id) ? "border-success/40 bg-success/15 text-success" : "text-dim"
               }`}
               onClick={toggleCompleted}
               aria-pressed={completed.includes(selected.id)}
@@ -425,14 +435,14 @@ export function CoursePanel({ onClose }: { onClose: () => void }) {
           ) : (
             <>
               {view === "courses" && (
-                <div className="flex gap-1 border-b border-line px-3 py-2">
-                  {(["all", "three", "babylon", "advanced"] as CourseFilter[]).map((item) => {
+                <div className="flex flex-wrap gap-1 border-b border-line px-3 py-2">
+                  {(["all", "three", "babylon", "shader", "webgpu", "advanced"] as CourseFilter[]).map((item) => {
                     const label = item === "all" ? "filterAll" : item === "advanced" ? "filterAdvanced" : item;
                     return (
                       <button
                         key={item}
-                        className={`ui-control flex-1 justify-center px-1.5 py-1 font-mono text-[9px] ${
-                          filter === item ? "border-accent/50 text-accent-bright" : "text-dim"
+                        className={`ui-control justify-center whitespace-nowrap px-2 py-1 font-mono text-[10px] ${
+                          filter === item ? "border-accent/50 bg-accent/15 text-accent-bright" : "text-dim"
                         }`}
                         onClick={() => setFilter(item)}
                         aria-pressed={filter === item}

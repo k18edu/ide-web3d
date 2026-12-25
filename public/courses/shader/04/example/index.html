@@ -1,0 +1,60 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Shader 04 - Raymarching 光线步进与 3D SDF</title>
+    <style>
+      html,
+      body {
+        margin: 0;
+        height: 100%;
+        overflow: hidden;
+        background: #050914;
+      }
+      #gl {
+        display: block;
+        width: 100%;
+        height: 100%;
+      }
+      .hint {
+        position: fixed;
+        left: 14px;
+        top: 12px;
+        z-index: 2;
+        color: #cbd5e1;
+        font:
+          12px/1.6 system-ui,
+          sans-serif;
+        background: rgba(15, 23, 42, 0.76);
+        border: 1px solid rgba(148, 163, 184, 0.25);
+        border-radius: 8px;
+        padding: 8px 12px;
+        pointer-events: none;
+      }
+      .hint b {
+        color: #38bdf8;
+      }
+      .hint kbd {
+        background: #1e293b;
+        border-radius: 3px;
+        padding: 0 5px;
+        font: 11px monospace;
+        color: #fbbf24;
+      }
+      .status {
+        color: #34d399;
+        font-family: monospace;
+      }
+    </style>
+  </head>
+  <body>
+    <div class="hint">
+      <b>Shader 04</b> · Raymarching / 3D SDF / 软阴影<br />
+      移动鼠标环绕相机 · <kbd>1</kbd>/<kbd>2</kbd>/<kbd>3</kbd> 切换场景<br />
+      <span class="status" id="status">初始化中…</span>
+    </div>
+    <canvas id="gl"></canvas>
+    <script src="./app.js"></script>
+  </body>
+</html>
