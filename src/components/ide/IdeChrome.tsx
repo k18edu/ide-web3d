@@ -14,6 +14,7 @@ import {
 import { useTranslation } from "react-i18next";
 import { tCourse } from "../../i18n/courseMessages";
 import { BrandMark } from "../BrandMark";
+import { PortalMenu } from "./PortalMenu";
 import { SelectMenu } from "./SelectMenu";
 import { ModeSwitcher } from "../ModeSwitcher";
 import { useAiStore } from "../../stores/useAiStore";
@@ -143,6 +144,7 @@ export function Topbar({ onOpenExplorer, onOpenPalette, onOpenSettings, onRun, o
       >
         {i18n.language.startsWith("zh") ? "EN" : "中"}
       </button>
+      <PortalMenu />
       <button
         className="ui-control grid size-7 place-items-center text-dim"
         onClick={onOpenSettings}

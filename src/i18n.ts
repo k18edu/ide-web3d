@@ -541,6 +541,11 @@ const resources = {
         clear: 'Clear',
         settings: 'Settings',
       },
+      portal: {
+        menuTitle: '老师的博客 - 有问题留言',
+        blog: 'Jay神 · 云歌手 Blog',
+        showcase: 'Web3D Cases',
+      },
       dropImport: 'Release to import into the workspace',
       unsupported: {
         title: 'Browser not supported',
@@ -1074,6 +1079,11 @@ const resources = {
         selectAll: '全选',
         clear: '清屏',
         settings: '设置',
+      },
+      portal: {
+        menuTitle: '打开教育门户',
+        blog: 'Jay神 · 云歌手博客',
+        showcase: 'Web3D 商业案例',
       },
       dropImport: '松开以导入到工作区',
       unsupported: {
