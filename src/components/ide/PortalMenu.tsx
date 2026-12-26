@@ -11,7 +11,7 @@ const PORTAL_LINKS = [
   },
   {
     key: "portal.showcase",
-    href: "https://aieduverse.github.io/web3d",
+    href: "https://aieduverse.github.io/Web3D",
     label: "showcase",
     icon: <Link size={13} weight="bold" />,
   },
