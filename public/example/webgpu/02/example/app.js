@@ -123,7 +123,7 @@ window.addEventListener('keydown', (event) => {
   }
 });
 function updateStatus() {
-  statusEl.textContent = `角度：${((time * speed) % (Math.PI * 2)).toFixed(2)} rad · 速度：${speed.toFixed(2)} · ${paused ? '已暂停' : '运行中'}`;
+  statusEl.textContent = `角度：${((time * uniformData[1]) % (Math.PI * 2)).toFixed(2)} rad · 速度：${uniformData[1].toFixed(2)} · ${paused ? '已暂停' : '运行中'}`;
 }
 
 // 7. 自适应

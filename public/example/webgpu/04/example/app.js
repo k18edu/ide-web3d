@@ -82,8 +82,8 @@ fn cs(@builtin(global_invocation_id) gid: vec3u) {
   let i = gid.x;
   if (i >= u32(u.extra.x)) { return; }
   var p = particles[i];
-  let target = vec2f(u.data.z * 2.0 - 1.0, u.data.w * 2.0 - 1.0);
-  let toMouse = target - p.pos;
+  let cursor = vec2f(u.data.z * 2.0 - 1.0, u.data.w * 2.0 - 1.0);
+  let toMouse = cursor - p.pos;
   let dist = max(length(toMouse), 0.05);
   let mode = i32(u.extra.z);
   var force = vec2f(0.0);

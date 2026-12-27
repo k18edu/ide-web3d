@@ -2,6 +2,7 @@ import type { StateCreator } from 'zustand'
 import {
   clamp,
   defaultLayout,
+  maxPreviewWidth,
   readEditorSettings,
   readLayout,
   updateSession,
@@ -81,7 +82,10 @@ export function createUiSlice(
       }),
     setPreviewWidth: (width) =>
       set((state) => {
-        const layout = { ...state.layout, previewWidth: clamp(width, 280, 520) }
+        const layout = {
+          ...state.layout,
+          previewWidth: clamp(width, 280, maxPreviewWidth(state.layout.explorerWidth)),
+        }
         writeLayout(layout)
         return { layout }
       }),

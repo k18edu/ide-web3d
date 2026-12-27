@@ -7,7 +7,7 @@ export const editorSettingsStorageKey = 'web-ide-editor-settings'
 export const workspacesStorageKey = 'web-ide-workspaces'
 export const sessionStorageKey = 'web-ide-session'
 export const defaultWorkspaceId = 'default'
-export const defaultLayout: WorkspaceLayout = { explorerWidth: 250, previewWidth: 335, terminalHeight: 190 }
+export const defaultLayout: WorkspaceLayout = { explorerWidth: 250, previewWidth: 420, terminalHeight: 190 }
 const allowedTabSizes = [2, 4, 8] as const
 
 export const defaultEditorSettings: EditorSettings = {
@@ -67,11 +67,19 @@ export function freshStarterFiles(): WorkspaceFile[] {
   return starterFiles.map((file) => ({ ...file, id: createId('file') }))
 }
 
+// Preview can stretch up to the point where the editor still keeps its 360px
+// minimum width (52px activity rail + explorer + editor + preview = viewport).
+export function maxPreviewWidth(explorerWidth: number) {
+  if (typeof window === 'undefined') return 520
+  return Math.max(280, window.innerWidth - 52 - explorerWidth - 360)
+}
+
 export function readLayout(): WorkspaceLayout {
   const saved = readJsonSetting<WorkspaceLayout>(layoutStorageKey) ?? {}
+  const explorerWidth = clamp(saved.explorerWidth ?? defaultLayout.explorerWidth, 190, 420)
   return {
-    explorerWidth: clamp(saved.explorerWidth ?? defaultLayout.explorerWidth, 190, 420),
-    previewWidth: clamp(saved.previewWidth ?? defaultLayout.previewWidth, 280, 520),
+    explorerWidth,
+    previewWidth: clamp(saved.previewWidth ?? defaultLayout.previewWidth, 280, maxPreviewWidth(explorerWidth)),
     terminalHeight: clamp(saved.terminalHeight ?? defaultLayout.terminalHeight, 124, 480),
   }
 }

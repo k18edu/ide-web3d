@@ -35,8 +35,8 @@ type InspectedElement = {
 
 const viewportWidths: Record<Viewport, string> = {
   desktop: "100%",
-  tablet: "768px",
-  mobile: "390px",
+  tablet: "min(768px, 100%)",
+  mobile: "min(390px, 100%)",
 };
 
 function PreviewProblem({ diagnostic }: { diagnostic: PreviewDiagnostic }) {
@@ -59,7 +59,6 @@ export function PreviewPanel({ isOpen, files, version, onClose, onRun }: Preview
   const [autoRefresh, setAutoRefresh] = useState(true);
   const [networkOverride, setNetworkOverride] = useState<boolean | null>(null);
   const [requestedEntryPath, setRequestedEntryPath] = useState<string | null>(null);
-  const [zoom, setZoom] = useState(100);
   const [inspectMode, setInspectMode] = useState(false);
   const [inspectedElement, setInspectedElement] = useState<InspectedElement | null>(null);
   const [refreshKey, setRefreshKey] = useState(0);
@@ -294,21 +293,12 @@ export function PreviewPanel({ isOpen, files, version, onClose, onRun }: Preview
           <button
             key={item}
             onClick={() => setViewport(item)}
+            aria-pressed={viewport === item}
             className={`ui-control whitespace-nowrap px-1.5 py-1 ${viewport === item ? "border-accent/50 bg-accent/15 text-accent-bright" : "text-faint"}`}
           >
             {t(`preview.${item}`)}
           </button>
         ))}
-        <SelectMenu
-          className="w-[4.5rem] shrink-0"
-          value={String(zoom)}
-          onValueChange={(value) => setZoom(Number(value))}
-          ariaLabel={t("preview.zoom")}
-          options={[75, 100, 125].map((value) => ({
-            value: String(value),
-            label: `${value}%`,
-          }))}
-        />
         <button
           className={`ui-control whitespace-nowrap px-1.5 py-1 ${inspectMode ? "border-accent/50 bg-accent/15 text-accent-bright" : "text-faint"}`}
           onClick={() => setInspectMode((value) => !value)}
@@ -344,26 +334,16 @@ export function PreviewPanel({ isOpen, files, version, onClose, onRun }: Preview
           className="relative h-full min-h-[180px] w-full overflow-hidden rounded-lg border border-edge bg-white shadow-[0_15px_30px_rgba(5,9,16,.32)] transition-[width] duration-300"
           style={{ width: viewportWidths[viewport], maxWidth: "100%" }}
         >
-          <div
-            className="h-full w-full"
-            style={{
-              transform: `scale(${zoom / 100})`,
-              transformOrigin: "top left",
-              width: `${10000 / zoom}%`,
-              height: `${10000 / zoom}%`,
-            }}
-          >
-            <iframe
-              ref={iframe}
-              key={previewKey}
-              className="h-full min-h-[180px] w-full border-0"
-              title={t("livePreview")}
-              sandbox="allow-scripts"
-              allow="webgpu *"
-              srcDoc={preview.document}
-              onLoad={sendInspectMode}
-            />
-          </div>
+          <iframe
+            ref={iframe}
+            key={previewKey}
+            className="h-full min-h-[180px] w-full border-0"
+            title={t("livePreview")}
+            sandbox="allow-scripts"
+            allow="webgpu *"
+            srcDoc={preview.document}
+            onLoad={sendInspectMode}
+          />
         </div>
         {(isUpdating || isBuilding) && (
           <span className="absolute right-3 top-3 rounded bg-panel px-2 py-1 font-mono text-[9px] text-accent-bright shadow">

@@ -1,5 +1,5 @@
 import { I18nextProvider } from "react-i18next";
-import { render, screen } from "@testing-library/react";
+import { fireEvent, render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import i18n from "../../i18n";
@@ -36,14 +36,37 @@ describe("PreviewPanel integration", () => {
     await user.click(screen.getByRole("button", { name: /^Problems/ }));
     expect(screen.getByText(/No HTML entry file was found/)).toBeInTheDocument();
     await user.click(screen.getByRole("button", { name: "Mobile" }));
-    expect(screen.getByTitle("LIVE PREVIEW").parentElement?.parentElement).toHaveStyle({ width: "390px" });
+    expect(screen.getByRole("button", { name: "Mobile" })).toHaveAttribute("aria-pressed", "true");
+    expect(screen.getByRole("button", { name: "Desktop" })).toHaveAttribute("aria-pressed", "false");
+    expect(screen.getByTitle("LIVE PREVIEW").parentElement).toHaveAttribute(
+      "style",
+      expect.stringContaining("min(390px, 100%)"),
+    );
     await user.click(screen.getByRole("button", { name: "Network resources" }));
     expect(screen.getByRole("button", { name: "Network resources" })).toHaveAttribute("aria-pressed", "true");
     await user.click(screen.getByLabelText("Refresh preview"));
     expect(onRun).toHaveBeenCalledOnce();
   });
 
-  it("offers multiple entries, zoom, and inspect controls", async () => {
+  it("hides the iframe zoom control and leaves wheel events to the preview canvas", () => {
+    render(
+      <I18nextProvider i18n={i18n}>
+        <PreviewPanel
+          isOpen
+          files={[{ id: "index", name: "index.html", path: "index.html", type: "html", content: "<main>Index</main>" }]}
+          version={0}
+          onClose={vi.fn()}
+          onRun={vi.fn()}
+        />
+      </I18nextProvider>,
+    );
+    expect(screen.queryByRole("button", { name: "Zoom" })).not.toBeInTheDocument();
+    const frame = screen.getByTitle("LIVE PREVIEW");
+    expect(fireEvent.wheel(frame, { deltaY: -120 })).toBe(true);
+    expect(fireEvent.wheel(frame, { ctrlKey: true, deltaY: -120 })).toBe(true);
+  });
+
+  it("offers multiple entries and inspect controls", async () => {
     const user = userEvent.setup();
     render(
       <I18nextProvider i18n={i18n}>
@@ -62,9 +85,6 @@ describe("PreviewPanel integration", () => {
     await user.click(screen.getByRole("button", { name: "Entry" }));
     await user.click(screen.getByRole("option", { name: "demo.html" }));
     expect(screen.getByRole("button", { name: "Entry" })).toHaveTextContent("demo.html");
-    await user.click(screen.getByRole("button", { name: "Zoom" }));
-    await user.click(screen.getByRole("option", { name: "125%" }));
-    expect(screen.getByRole("button", { name: "Zoom" })).toHaveTextContent("125%");
     await user.click(screen.getByRole("button", { name: "Inspect" }));
     expect(screen.getByRole("button", { name: "Inspect" })).toHaveAttribute("aria-pressed", "true");
     await user.click(screen.getByRole("button", { name: "Inspector" }));

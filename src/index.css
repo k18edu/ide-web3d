@@ -68,22 +68,24 @@ body {
   font-family: var(--font-sans);
   text-rendering: optimizeLegibility;
 }
-button,
-input,
-select,
-textarea {
-  font: inherit;
-}
-button {
-  border: 0;
-  background: none;
-  color: inherit;
-  cursor: pointer;
-  -webkit-tap-highlight-color: transparent;
-  touch-action: manipulation;
-}
-button:disabled {
-  cursor: not-allowed;
+@layer base {
+  button,
+  input,
+  select,
+  textarea {
+    font: inherit;
+  }
+  button {
+    border: 0;
+    background: none;
+    color: inherit;
+    cursor: pointer;
+    -webkit-tap-highlight-color: transparent;
+    touch-action: manipulation;
+  }
+  button:disabled {
+    cursor: not-allowed;
+  }
 }
 ::selection {
   background: color-mix(in srgb, var(--ui-accent) 30%, transparent);
@@ -121,7 +123,8 @@ button:disabled {
     border-color 0.14s ease,
     color 0.14s ease;
 }
-.ui-control:hover:not(:disabled) {
+/* Pressed controls keep their selected colors while hovered (e.g. viewport switch). */
+.ui-control:hover:not(:disabled):not([aria-pressed="true"]) {
   border-color: var(--ui-border-strong);
   background: color-mix(in srgb, var(--ui-surface-raised) 88%, var(--ui-accent) 12%);
   color: var(--ui-text);

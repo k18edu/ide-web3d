@@ -2,6 +2,7 @@ import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import { X } from "@phosphor-icons/react";
 import { testAiProviderConnection } from "../../services/ai";
+import { AI_PROVIDER_PRESETS, type AiProviderPreset } from "../../services/ai/presets";
 import { useAiStore } from "../../stores/useAiStore";
 import { useIdeStore } from "../../stores/ide";
 import type { AiAgentMode, AiProtocol } from "../../types/ai";
@@ -58,8 +59,42 @@ export function AiPanel({ onClose }: { onClose: () => void }) {
   const [connectionVerified, setConnectionVerified] = useState(false);
   const [prompt, setPrompt] = useState("");
   const [error, setError] = useState<string | null>(null);
+  // A preset picked from the provider menu before it has been saved with a key.
+  const [pendingPresetId, setPendingPresetId] = useState<string | null>(null);
+  // Saved preset id while editing it, so saving updates the preset instead of adding a duplicate.
+  const [editingPresetId, setEditingPresetId] = useState<string | null>(null);
+  const [formOpen, setFormOpen] = useState(false);
 
   const resetVerification = () => setConnectionVerified(false);
+  const applyPreset = (preset: AiProviderPreset) => {
+    setEditingPresetId(preset.id);
+    setPendingPresetId(providers.some((item) => item.id === preset.id) ? null : preset.id);
+    setName(preset.name);
+    setProtocol(preset.protocol);
+    setBaseUrl(preset.baseUrl);
+    setModel(preset.model);
+    setModels([...preset.models]);
+    setApiKey("");
+    resetVerification();
+    setError(null);
+    setFormOpen(true);
+  };
+  const pickProvider = (value: string) => {
+    const preset = AI_PROVIDER_PRESETS.find((item) => item.id === value);
+    if (preset) {
+      if (providers.some((item) => item.id === preset.id)) {
+        setPendingPresetId(null);
+        selectProvider(preset.id);
+      } else {
+        // The preset is not active until it is saved with an API key.
+        selectProvider("");
+        applyPreset(preset);
+      }
+      return;
+    }
+    setPendingPresetId(null);
+    selectProvider(value);
+  };
   const submitProvider = () => {
     if (!name.trim() || !baseUrl.trim() || !model.trim()) {
       setError(t("ai.errors.invalidProvider"));
@@ -67,7 +102,7 @@ export function AiPanel({ onClose }: { onClose: () => void }) {
     }
     upsertProvider(
       {
-        id: id(),
+        id: editingPresetId ?? id(),
         name: name.trim(),
         protocol,
         baseUrl: baseUrl.trim(),
@@ -79,6 +114,8 @@ export function AiPanel({ onClose }: { onClose: () => void }) {
     setModel("");
     setApiKey("");
     setModels([]);
+    setEditingPresetId(null);
+    setPendingPresetId(null);
     setConnectionVerified(false);
     setError(null);
   };
@@ -136,18 +173,24 @@ export function AiPanel({ onClose }: { onClose: () => void }) {
         <div className="flex gap-2">
           <SelectMenu
             className="min-w-0 flex-1"
-            value={activeProviderId ?? ""}
-            onValueChange={selectProvider}
+            value={pendingPresetId ?? activeProviderId ?? ""}
+            onValueChange={pickProvider}
             ariaLabel={t("ai.selectProvider")}
             options={[
               { value: "", label: t("ai.selectProvider") },
+              ...AI_PROVIDER_PRESETS.filter((preset) => !providers.some((item) => item.id === preset.id)).map(
+                (preset) => ({
+                  value: preset.id,
+                  label: t("ai.presetOption", { name: preset.name, model: preset.model }),
+                }),
+              ),
               ...providers.map((provider) => ({
                 value: provider.id,
                 label: `${provider.name} · ${provider.model}`,
               })),
             ]}
           />
-          {activeProviderId && (
+          {activeProviderId && !pendingPresetId && (
             <button
               className="ui-control ui-button-danger px-2 text-[10px]"
               onClick={() => removeProvider(activeProviderId)}
@@ -172,12 +215,33 @@ export function AiPanel({ onClose }: { onClose: () => void }) {
         <p className="m-0 mt-1 text-[10px] text-faint" role="note">
           {t(`ai.modes.${agentMode}Hint`)}
         </p>
-        <details className="group mt-3 rounded-md border border-line bg-canvas-deep open:border-accent">
+        <details
+          open={formOpen}
+          onToggle={(event) => setFormOpen(event.currentTarget.open)}
+          className="group mt-3 rounded-md border border-line bg-canvas-deep open:border-accent"
+        >
           <summary className="flex min-h-9 cursor-pointer list-none items-center justify-between px-2.5 font-mono text-[10px] text-accent-bright">
             <span>{t("ai.addProvider")}</span>
             <span className="transition-transform group-open:rotate-45">+</span>
           </summary>
           <div className="grid gap-2 border-t border-line p-2.5">
+            <div className="grid gap-1 text-[10px] text-dim">
+              <span>{t("ai.providerPresets")}</span>
+              <div className="flex flex-wrap gap-1">
+                {AI_PROVIDER_PRESETS.map((preset) => (
+                  <button
+                    key={preset.id}
+                    type="button"
+                    className={`ui-control px-2 py-1 text-[10px] ${
+                      editingPresetId === preset.id ? "border-accent/50 bg-accent/15 text-accent-bright" : "text-dim"
+                    }`}
+                    onClick={() => applyPreset(preset)}
+                  >
+                    {preset.name}
+                  </button>
+                ))}
+              </div>
+            </div>
             <label className="grid gap-1 text-[10px] text-dim">
               {t("ai.providerName")}
               <input
