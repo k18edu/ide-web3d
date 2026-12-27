@@ -1,9 +1,24 @@
+import { rmSync } from 'node:fs'
+import { resolve } from 'node:path'
 import { defineConfig } from 'vite'
 import react from '@vitejs/plugin-react'
 import tailwindcss from '@tailwindcss/vite'
 import { VitePWA } from 'vite-plugin-pwa'
 
 const base = '/ide-web3d/'
+
+/** Keep the embedded static showcase site free of nested git metadata. */
+function stripShowcaseGitMetadata() {
+  return {
+    name: 'strip-showcase-git-metadata',
+    apply: 'build' as const,
+    closeBundle() {
+      for (const folder of ['.git', '.github']) {
+        rmSync(resolve(process.cwd(), 'dist/showcase', folder), { recursive: true, force: true })
+      }
+    },
+  }
+}
 
 export default defineConfig({
   base,
@@ -15,6 +30,7 @@ export default defineConfig({
   plugins: [
     react(),
     tailwindcss(),
+    stripShowcaseGitMetadata(),
     VitePWA({
       registerType: 'prompt',
       injectRegister: false,
@@ -49,6 +65,7 @@ export default defineConfig({
         clientsClaim: true,
         importScripts: [`${base}push-listener.js`],
         navigateFallback: 'index.html',
+        navigateFallbackDenylist: [new RegExp(`^${base}showcase/`)],
         // Precache only the app shell and the editor used on first paint.
         // Course files, language grammars, formatters, extra fonts and runtime
         // workers are fetched on demand and retained by the CacheFirst rules
@@ -79,7 +96,7 @@ export default defineConfig({
           {
             // Same-origin Vite hashed chunks and course text: immutable after
             // build, so CacheFirst avoids repeat requests to GitHub Pages.
-            urlPattern: /\/assets\/|\/courses\//i,
+            urlPattern: /\/assets\/|\/(?:course|example)\//i,
             handler: 'CacheFirst',
             options: {
               cacheName: 'app-on-demand-assets',

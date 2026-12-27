@@ -33,8 +33,14 @@ const CommandPalette = lazy(() =>
   import("./components/ide/CommandPalette").then((module) => ({ default: module.CommandPalette })),
 );
 const GitPanel = lazy(() => import("./components/ide/GitPanel").then((module) => ({ default: module.GitPanel })));
+const ExamplePanel = lazy(() =>
+  import("./components/ide/ExamplePanel").then((module) => ({ default: module.ExamplePanel })),
+);
 const CoursePanel = lazy(() =>
   import("./components/ide/CoursePanel").then((module) => ({ default: module.CoursePanel })),
+);
+const ShowcasePanel = lazy(() =>
+  import("./components/ide/ShowcasePanel").then((module) => ({ default: module.ShowcasePanel })),
 );
 const AiPanel = lazy(() => import("./components/ide/AiPanel").then((module) => ({ default: module.AiPanel })));
 const SoloMode = lazy(() => import("./components/solo/SoloMode").then((module) => ({ default: module.SoloMode })));
@@ -48,7 +54,9 @@ export default function App() {
   const { t, i18n } = useTranslation();
   const [cursor, setCursor] = useState({ line: 1, column: 1, selection: 0 });
   const [isAiOpen, setAiOpen] = useState(false);
+  const [isExampleOpen, setExampleOpen] = useState(false);
   const [isCourseOpen, setCourseOpen] = useState(false);
+  const [isShowcaseOpen, setShowcaseOpen] = useState(false);
   const [isSettingsOpen, setSettingsOpen] = useState(false);
   const [appMode, setAppMode] = useState<AppMode>(loadAppMode);
   const [modeTransition, setModeTransition] = useState<"idle" | "leaving" | "entering">("idle");
@@ -384,11 +392,29 @@ export default function App() {
         onOpenExplorer={openExplorer}
         onOpenGit={() => {
           openGit();
+          setExampleOpen(false);
           setCourseOpen(false);
+          setShowcaseOpen(false);
+        }}
+        isExampleOpen={isExampleOpen}
+        onOpenExamples={() => {
+          setExampleOpen((open) => !open);
+          setCourseOpen(false);
+          setShowcaseOpen(false);
+          closeGit();
         }}
         isCourseOpen={isCourseOpen}
         onOpenCourses={() => {
           setCourseOpen((open) => !open);
+          setExampleOpen(false);
+          setShowcaseOpen(false);
+          closeGit();
+        }}
+        isShowcaseOpen={isShowcaseOpen}
+        onOpenShowcase={() => {
+          setShowcaseOpen((open) => !open);
+          setExampleOpen(false);
+          setCourseOpen(false);
           closeGit();
         }}
         onOpenAi={() => setAiOpen(true)}
@@ -463,17 +489,43 @@ export default function App() {
           <GitPanel />
         </Suspense>
       )}
+      {isExampleOpen && (
+        <Suspense
+          fallback={
+            <div
+              className={`fixed bottom-6 left-[52px] top-[54px] z-20 w-[min(440px,calc(100vw_-_52px))] border-r border-line max-[760px]:left-0 max-[760px]:top-[52px] max-[760px]:w-[min(440px,100vw)] ${panelFallback}`}
+            >
+              {tCourse("exampleLoading", i18n.language)}
+            </div>
+          }
+        >
+          <ExamplePanel onClose={() => setExampleOpen(false)} />
+        </Suspense>
+      )}
       {isCourseOpen && (
         <Suspense
           fallback={
             <div
-              className={`fixed bottom-6 left-[52px] top-[54px] z-20 w-[min(360px,calc(100vw_-_52px))] border-r border-line max-[760px]:left-0 max-[760px]:top-[52px] max-[760px]:w-[min(360px,100vw)] ${panelFallback}`}
+              className={`fixed bottom-6 left-[52px] top-[54px] z-20 w-[min(440px,calc(100vw_-_52px))] border-r border-line max-[760px]:left-0 max-[760px]:top-[52px] max-[760px]:w-[min(440px,100vw)] ${panelFallback}`}
             >
               {tCourse("loading", i18n.language)}
             </div>
           }
         >
           <CoursePanel onClose={() => setCourseOpen(false)} />
+        </Suspense>
+      )}
+      {isShowcaseOpen && (
+        <Suspense
+          fallback={
+            <div
+              className={`fixed bottom-6 left-[52px] top-[54px] z-20 w-[min(440px,calc(100vw_-_52px))] border-r border-line max-[760px]:left-0 max-[760px]:top-[52px] max-[760px]:w-[min(440px,100vw)] ${panelFallback}`}
+            >
+              {tCourse("showcaseLoading", i18n.language)}
+            </div>
+          }
+        >
+          <ShowcasePanel onClose={() => setShowcaseOpen(false)} />
         </Suspense>
       )}
       {isAiOpen && (

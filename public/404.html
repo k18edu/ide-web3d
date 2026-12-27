@@ -1,0 +1,22 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <title>Redirecting…</title>
+  </head>
+  <body>
+    <script>
+      (function () {
+        var parts = location.pathname.split("/").filter(Boolean);
+        var marker = parts.lastIndexOf("showcase");
+        if (marker >= 0) {
+          var base = "/" + parts.slice(0, marker + 1).join("/") + "/";
+          var appPath = location.pathname.slice(base.length - 1) || "/";
+          location.replace(base + "?p=" + encodeURIComponent(appPath + location.search + location.hash));
+          return;
+        }
+        location.replace("/" + (parts[0] || "") + "/");
+      })();
+    </script>
+  </body>
+</html>

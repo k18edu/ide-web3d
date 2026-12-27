@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Three 游戏 01 - 起步版</title>
+    <style>
+      html,
+      body {
+        margin: 0;
+        overflow: hidden;
+        background: #0b1020;
+      }
+      #hud {
+        position: fixed;
+        top: 12px;
+        left: 12px;
+        color: #e2e8f0;
+        font-family: system-ui, sans-serif;
+        background: rgba(15, 23, 42, 0.7);
+        padding: 10px 14px;
+        border-radius: 8px;
+        z-index: 10;
+      }
+      canvas {
+        display: block;
+      }
+    </style>
+  </head>
+  <body>
+    <div id="hud">
+      <div>分数：<b id="score">0</b></div>
+      <div style="color: #94a3b8; font-size: 13px">WASD 移动 · 收集黄色金币</div>
+    </div>
+    <script src="https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.min.js"></script>
+    <script src="./app.js"></script>
+  </body>
+</html>

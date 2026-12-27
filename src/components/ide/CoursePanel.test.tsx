@@ -3,76 +3,58 @@ import { render, screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import i18n from "../../i18n";
-import { tCourse } from "../../i18n/courseMessages";
-import { useIdeStore } from "../../stores/ide";
 import { CoursePanel } from "./CoursePanel";
 
 const base = "/ide-web3d/";
-const catalog = [
-  {
-    id: "three-01",
-    engine: "three",
-    title: "Three.js 入门：场景、相机、渲染器与旋转立方体",
-    level: "入门",
-    summary: "搭建 Three.js 最小渲染管线。",
-    courseware: "courses/three/01/courseware.md",
-    example: ["courses/three/01/example/index.html", "courses/three/01/example/app.js"],
-    homework: "courses/three/01/homework/README.md",
-    starter: ["courses/three/01/homework/starter/index.html", "courses/three/01/homework/starter/app.js"],
-    solution: ["courses/three/01/homework/solution/index.html", "courses/three/01/homework/solution/app.js"],
-  },
-  {
-    id: "babylon-01",
-    engine: "babylon",
-    title: "Babylon.js 入门：Engine、Scene 与 ArcRotateCamera",
-    level: "入门",
-    summary: "使用 CDN 全局 BABYLON 创建场景。",
-    courseware: "courses/babylon/01/courseware.md",
-    example: ["courses/babylon/01/example/index.html", "courses/babylon/01/example/app.js"],
-    homework: "courses/babylon/01/homework/README.md",
-    starter: ["courses/babylon/01/homework/starter/index.html", "courses/babylon/01/homework/starter/app.js"],
-    solution: ["courses/babylon/01/homework/solution/index.html", "courses/babylon/01/homework/solution/app.js"],
-  },
-  {
-    id: "shader-01",
-    engine: "shader",
-    title: "Shader 01：WebGL2 与第一个 GLSL 着色器",
-    level: "入门",
-    summary: "用纯 WebGL2 编译顶点与片元着色器。",
-    courseware: "courses/shader/01/courseware.md",
-    example: ["courses/shader/01/example/index.html", "courses/shader/01/example/app.js"],
-    homework: "courses/shader/01/homework/README.md",
-    starter: ["courses/shader/01/homework/starter/index.html", "courses/shader/01/homework/starter/app.js"],
-    solution: ["courses/shader/01/homework/solution/index.html", "courses/shader/01/homework/solution/app.js"],
-  },
-  {
-    id: "webgpu-01",
-    engine: "webgpu",
-    title: "WebGPU 01：初始化与第一个三角形",
-    level: "入门",
-    summary: "用 WGSL 与 WebGPU 渲染管线绘制全屏三角形。",
-    courseware: "courses/webgpu/01/courseware.md",
-    example: ["courses/webgpu/01/example/index.html", "courses/webgpu/01/example/app.js"],
-    homework: "courses/webgpu/01/homework/README.md",
-    starter: ["courses/webgpu/01/homework/starter/index.html", "courses/webgpu/01/homework/starter/app.js"],
-    solution: ["courses/webgpu/01/homework/solution/index.html", "courses/webgpu/01/homework/solution/app.js"],
-  },
-];
+const catalog = {
+  levels: [
+    {
+      id: "primary",
+      shortTitle: "初级",
+      title: "初级课程 · Web3D 动效入门",
+      summary: "零基础入门：会写会改",
+      hours: "2 课时 × 45 分钟",
+      lessons: [
+        {
+          id: "primary-01",
+          number: 1,
+          title: "认识 Web3D：网页如何动起来",
+          summary: "浏览器渲染四步",
+          file: "course/01-primary/第01课-认识Web3D-网页如何动起来.md",
+        },
+        {
+          id: "primary-02",
+          number: 2,
+          title: "HTML + CSS 基础：搭一个页面骨架",
+          summary: "盒模型与 Grid",
+          file: "course/01-primary/第02课-HTML+CSS基础-搭一个页面骨架.md",
+        },
+      ],
+    },
+    {
+      id: "middle",
+      shortTitle: "中级",
+      title: "中级课程 · Three.js 与 WebGL 组件实战",
+      summary: "工程实战：能独立复刻商业组件",
+      hours: "1 课时 × 45 分钟",
+      lessons: [
+        {
+          id: "middle-01",
+          number: 1,
+          title: "工程化起步：Vite + React + TypeScript",
+          summary: "scripts 语义",
+          file: "course/02-middle/第01课-工程化起步-Vite+React+TypeScript.md",
+        },
+      ],
+    },
+  ],
+};
 
 const texts: Record<string, string> = {
-  "courses/catalog.json": JSON.stringify(catalog),
-  "courses/three/01/courseware.md": "# 课件标题\n\n课件正文",
-  "courses/three/01/homework/README.md": "# 作业标题\n\n作业正文",
-  "courses/three/01/example/index.html": '<html><body><script src="./app.js"></script></body></html>',
-  "courses/three/01/example/app.js": "console.log('example')",
-  "courses/three/01/homework/starter/index.html": "<html><body>starter</body></html>",
-  "courses/three/01/homework/starter/app.js": "console.log('starter')",
-  "courses/three/01/homework/solution/index.html": "<html><body>solution</body></html>",
-  "courses/three/01/homework/solution/app.js": "console.log('solution')",
-  "courses/shader/01/courseware.md": "# Shader 课件标题\n\n课件正文",
-  "courses/shader/01/homework/README.md": "# Shader 作业标题\n\n作业正文",
-  "courses/webgpu/01/courseware.md": "# WebGPU 课件标题\n\n课件正文",
-  "courses/webgpu/01/homework/README.md": "# WebGPU 作业标题\n\n作业正文",
+  "course/catalog.json": JSON.stringify(catalog),
+  "course/01-primary/第01课-认识Web3D-网页如何动起来.md": "# 第 1 课：认识 Web3D\n\n正文一",
+  "course/01-primary/第02课-HTML+CSS基础-搭一个页面骨架.md": "# 第 2 课：HTML + CSS\n\n正文二",
+  "course/02-middle/第01课-工程化起步-Vite+React+TypeScript.md": "# 第 1 课：工程化起步\n\n正文三",
 };
 
 function responseFor(path: string, ok = true): Response {
@@ -80,12 +62,11 @@ function responseFor(path: string, ok = true): Response {
     ok,
     status: ok ? 200 : 404,
     text: () => Promise.resolve(texts[path] ?? ""),
-    json: () => Promise.resolve(JSON.parse(texts[path] ?? "[]")),
+    json: () => Promise.resolve(JSON.parse(texts[path] ?? "{}")),
   } as Response;
 }
 
 const fetchMock = vi.fn<(input: RequestInfo | URL) => Promise<Response>>();
-let resolveSource: ((value: Response) => void) | undefined;
 
 function renderPanel() {
   return render(
@@ -96,16 +77,9 @@ function renderPanel() {
 }
 
 describe("CoursePanel", () => {
-  const store = useIdeStore.getState();
-  const replaceWorkspace = vi.spyOn(store, "replaceWorkspace").mockResolvedValue(undefined);
-  const selectFile = vi.spyOn(store, "selectFile").mockImplementation(() => undefined);
-  const openPreview = vi.spyOn(store, "openPreview").mockImplementation(() => undefined);
-  const runProject = vi.spyOn(store, "runProject").mockImplementation(() => undefined);
-
   beforeEach(async () => {
     await i18n.changeLanguage("en");
     vi.stubEnv("BASE_URL", base);
-    resolveSource = undefined;
     fetchMock.mockReset();
     fetchMock.mockImplementation((input) => {
       const href = String(input);
@@ -113,10 +87,6 @@ describe("CoursePanel", () => {
       return Promise.resolve(responseFor(href.slice(base.length)));
     });
     vi.stubGlobal("fetch", fetchMock);
-    replaceWorkspace.mockClear();
-    selectFile.mockClear();
-    openPreview.mockClear();
-    runProject.mockClear();
   });
 
   afterEach(() => {
@@ -126,144 +96,51 @@ describe("CoursePanel", () => {
 
   it("shows a catalog error and recovers on retry", async () => {
     const user = userEvent.setup();
-    fetchMock.mockImplementationOnce(() => Promise.resolve(responseFor("courses/catalog.json", false)));
+    fetchMock.mockImplementationOnce(() => Promise.resolve(responseFor("course/catalog.json", false)));
     renderPanel();
     expect(await screen.findByRole("alert")).toHaveTextContent("Unable to load the course catalog.");
-    expect(fetchMock).toHaveBeenCalledWith(`${base}courses/catalog.json`);
+    expect(fetchMock).toHaveBeenCalledWith(`${base}course/catalog.json`);
 
     await user.click(screen.getByRole("button", { name: "Retry" }));
-    expect(await screen.findByText(catalog[0].title)).toBeInTheDocument();
-    expect(screen.getAllByText("Three.js").length).toBeGreaterThan(0);
-    expect(screen.getAllByText("Babylon.js").length).toBeGreaterThan(0);
+    expect(await screen.findByText(catalog.levels[0].lessons[0].title)).toBeInTheDocument();
+    expect(screen.getByText(catalog.levels[1].lessons[0].title)).toBeInTheDocument();
   });
 
-  it("renders courseware and homework and loads example files into the workspace", async () => {
+  it("renders lesson markdown, navigates lessons and tracks completion", async () => {
     const user = userEvent.setup();
+    localStorage.removeItem("web-ide:commercial-course-progress:v1");
     renderPanel();
-    await user.click(await screen.findByText(catalog[0].title));
-    expect(await screen.findByRole("heading", { name: "课件标题" })).toBeInTheDocument();
-    expect(screen.getByRole("heading", { name: "作业标题" })).toBeInTheDocument();
+    expect(await screen.findByText("0 / 3 completed")).toBeInTheDocument();
 
-    await user.click(screen.getByRole("button", { name: "Load example source" }));
-    await waitFor(() =>
-      expect(replaceWorkspace).toHaveBeenCalledWith({
-        files: [
-          {
-            id: "index.html",
-            name: "index.html",
-            path: "index.html",
-            type: "html",
-            content: texts["courses/three/01/example/index.html"],
-          },
-          {
-            id: "app.js",
-            name: "app.js",
-            path: "app.js",
-            type: "tsx",
-            content: texts["courses/three/01/example/app.js"],
-          },
-        ],
-        folders: [],
-      }),
-    );
-    expect(selectFile).toHaveBeenCalledWith("index.html");
-    expect(openPreview).toHaveBeenCalled();
-    expect(runProject).toHaveBeenCalled();
-    expect(screen.getByText("Loaded 2 files into the workspace.")).toBeInTheDocument();
+    await user.click(screen.getByText(catalog.levels[0].lessons[0].title));
+    expect(await screen.findByRole("heading", { name: "第 1 课：认识 Web3D" })).toBeInTheDocument();
 
-    await user.click(screen.getByRole("button", { name: "Back to courses" }));
-    expect(screen.getByText(catalog[1].title)).toBeInTheDocument();
-  });
-
-  it("disables the actions while loading starter or solution sources", async () => {
-    const user = userEvent.setup();
-    renderPanel();
-    await user.click(await screen.findByText(catalog[0].title));
-    await screen.findByRole("heading", { name: "课件标题" });
-
-    await user.click(screen.getByRole("button", { name: "Load starter code" }));
-    await waitFor(() => expect(replaceWorkspace).toHaveBeenCalledTimes(1));
-    expect(replaceWorkspace.mock.calls[0][0].files.map((file) => file.content)).toEqual([
-      texts["courses/three/01/homework/starter/index.html"],
-      texts["courses/three/01/homework/starter/app.js"],
-    ]);
-
-    await user.click(screen.getByRole("button", { name: "Load reference solution" }));
-    await waitFor(() => expect(replaceWorkspace).toHaveBeenCalledTimes(2));
-    expect(replaceWorkspace.mock.calls[1][0].files.map((file) => file.content)).toEqual([
-      texts["courses/three/01/homework/solution/index.html"],
-      texts["courses/three/01/homework/solution/app.js"],
-    ]);
-  });
-
-  it("reports source load failures without changing the workspace", async () => {
-    const user = userEvent.setup();
-    const pending = new Promise<Response>((resolve) => {
-      resolveSource = resolve;
-    });
-    fetchMock.mockImplementation((input) => {
-      const path = String(input).slice(base.length);
-      if (path === "courses/three/01/example/app.js") return pending;
-      return Promise.resolve(responseFor(path));
-    });
-    renderPanel();
-    await user.click(await screen.findByText(catalog[0].title));
-    await screen.findByRole("heading", { name: "课件标题" });
-
-    await user.click(screen.getByRole("button", { name: "Load example source" }));
-    expect(screen.getByRole("button", { name: "Load starter code" })).toBeDisabled();
-    expect(screen.getByRole("status")).toHaveTextContent("Loading files… 1/2");
-
-    resolveSource?.(responseFor("courses/three/01/example/app.js", false));
-    expect(await screen.findByRole("alert")).toHaveTextContent("Unable to load the source files.");
-    expect(replaceWorkspace).not.toHaveBeenCalled();
-  });
-
-  it("tracks completion progress and launches cases from the gallery", async () => {
-    const user = userEvent.setup();
-    localStorage.removeItem("web-ide:course-progress:v1");
-    renderPanel();
-    expect(await screen.findByText("0 / 4 completed")).toBeInTheDocument();
-
-    await user.click(await screen.findByText(catalog[0].title));
     await user.click(screen.getByRole("button", { name: "Mark as completed" }));
     await user.click(screen.getByRole("button", { name: "Back to courses" }));
-    expect(screen.getByText("1 / 4 completed")).toBeInTheDocument();
-    expect(localStorage.getItem("web-ide:course-progress:v1")).toContain("three-01");
+    expect(screen.getByText("1 / 3 completed")).toBeInTheDocument();
+    expect(localStorage.getItem("web-ide:commercial-course-progress:v1")).toContain("primary-01");
 
-    await user.click(screen.getByRole("button", { name: "CASE GALLERY" }));
-    await user.click(screen.getAllByRole("button", { name: "Open case" })[0]);
-    await waitFor(() => expect(replaceWorkspace).toHaveBeenCalled());
-    expect(openPreview).toHaveBeenCalled();
+    await user.click(screen.getByText(catalog.levels[0].lessons[0].title));
+    await screen.findByRole("heading", { name: "第 1 课：认识 Web3D" });
+    await user.click(screen.getByRole("button", { name: "Next" }));
+    expect(await screen.findByRole("heading", { name: "第 2 课：HTML + CSS" })).toBeInTheDocument();
   });
 
-  it("groups and filters shader courses", async () => {
+  it("filters levels and reports lesson load errors", async () => {
     const user = userEvent.setup();
+    fetchMock.mockImplementation((input) => {
+      const href = String(input);
+      if (href.endsWith(".md")) return Promise.resolve(responseFor("", false));
+      return Promise.resolve(responseFor(href.slice(base.length)));
+    });
     renderPanel();
-    expect(await screen.findByText(catalog[2].title)).toBeInTheDocument();
-    expect(screen.getAllByText("GLSL Shader").length).toBeGreaterThan(0);
+    expect(await screen.findByText(catalog.levels[0].lessons[0].title)).toBeInTheDocument();
 
-    await user.click(screen.getByRole("button", { name: "GLSL Shader" }));
-    expect(screen.getByText(catalog[2].title)).toBeInTheDocument();
-    expect(screen.queryByText(catalog[0].title)).not.toBeInTheDocument();
-    expect(screen.queryByText(catalog[1].title)).not.toBeInTheDocument();
-  });
+    await user.click(screen.getByRole("button", { name: "中级" }));
+    expect(screen.getByText(catalog.levels[1].lessons[0].title)).toBeInTheDocument();
+    expect(screen.queryByText(catalog.levels[0].lessons[0].title)).not.toBeInTheDocument();
 
-  it("groups and filters webgpu courses", async () => {
-    const user = userEvent.setup();
-    renderPanel();
-    expect(await screen.findByText(catalog[3].title)).toBeInTheDocument();
-    expect(screen.getAllByText("WebGPU").length).toBeGreaterThan(0);
-
-    await user.click(screen.getByRole("button", { name: "WebGPU" }));
-    expect(screen.getByText(catalog[3].title)).toBeInTheDocument();
-    expect(screen.queryByText(catalog[0].title)).not.toBeInTheDocument();
-    expect(screen.queryByText(catalog[2].title)).not.toBeInTheDocument();
-  });
-
-  it("resolves localized messages from i18next language or navigator language", () => {
-    expect(tCourse("loadExample", "en")).toBe("Load example source");
-    expect(tCourse("loadExample", "zh-CN")).toBe("加载示例源码");
-    expect(tCourse("missing.key", "fr")).toBe("missing.key");
+    await user.click(screen.getByText(catalog.levels[1].lessons[0].title));
+    await waitFor(() => expect(screen.getByRole("alert")).toHaveTextContent("Unable to load this lesson."));
   });
 });

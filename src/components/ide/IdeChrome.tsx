@@ -1,6 +1,8 @@
 import { useState } from "react";
 import {
   BookOpen,
+  Buildings,
+  Code,
   Command,
   DotsThreeVertical,
   GitBranch,
@@ -116,7 +118,7 @@ export function Topbar({ onOpenExplorer, onOpenPalette, onOpenSettings, onRun, o
         <span className="brand-mark grid size-7 place-items-center rounded-md border border-edge bg-raised text-accent shadow-[inset_0_1px_0_rgba(255,255,255,.05)]">
           <BrandMark className="size-[18px]" />
         </span>
-        <span className="text-[17px] font-bold tracking-[-0.03em] text-ink">Web IDE</span>
+        <span className="text-[17px] font-bold tracking-[-0.03em] text-ink">编程课堂</span>
       </button>
       <WorkspaceSwitcher />
       <button
@@ -163,16 +165,24 @@ export function ActivityRail({
   onOpenPalette,
   onOpenExplorer,
   onOpenGit,
+  isExampleOpen,
+  onOpenExamples,
   isCourseOpen,
   onOpenCourses,
+  isShowcaseOpen,
+  onOpenShowcase,
   onOpenAi,
   onOpenSettings,
 }: {
   onOpenPalette: () => void;
   onOpenExplorer: () => void;
   onOpenGit: () => void;
+  isExampleOpen: boolean;
+  onOpenExamples: () => void;
   isCourseOpen: boolean;
   onOpenCourses: () => void;
+  isShowcaseOpen: boolean;
+  onOpenShowcase: () => void;
   onOpenAi: () => void;
   onOpenSettings: () => void;
 }) {
@@ -204,6 +214,15 @@ export function ActivityRail({
         <GitBranch size={19} />
       </button>
       <button
+        className={`${railBase} ${isExampleOpen ? "text-accent before:absolute before:-left-1.5 before:h-5 before:w-0.5 before:rounded-full before:bg-accent hover:text-accent-bright" : "text-faint hover:text-ink"}`}
+        onClick={onOpenExamples}
+        aria-label={tCourse("exampleTitle", i18n.language)}
+        title={tCourse("exampleTitle", i18n.language)}
+        aria-pressed={isExampleOpen}
+      >
+        <Code size={19} />
+      </button>
+      <button
         className={`${railBase} ${isCourseOpen ? "text-accent before:absolute before:-left-1.5 before:h-5 before:w-0.5 before:rounded-full before:bg-accent hover:text-accent-bright" : "text-faint hover:text-ink"}`}
         onClick={onOpenCourses}
         aria-label={tCourse("title", i18n.language)}
@@ -211,6 +230,15 @@ export function ActivityRail({
         aria-pressed={isCourseOpen}
       >
         <BookOpen size={19} />
+      </button>
+      <button
+        className={`${railBase} ${isShowcaseOpen ? "text-accent before:absolute before:-left-1.5 before:h-5 before:w-0.5 before:rounded-full before:bg-accent hover:text-accent-bright" : "text-faint hover:text-ink"}`}
+        onClick={onOpenShowcase}
+        aria-label={tCourse("showcaseTitle", i18n.language)}
+        title={tCourse("showcaseTitle", i18n.language)}
+        aria-pressed={isShowcaseOpen}
+      >
+        <Buildings size={19} />
       </button>
       <span className="flex-1" />
       <button
