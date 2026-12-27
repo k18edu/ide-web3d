@@ -6,7 +6,7 @@ import { tCourse, tCourseValues } from "../../i18n/courseMessages";
 import { useIdeStore } from "../../stores/ide";
 import type { FileType } from "../../types/workspace";
 
-type CourseEngine = "three" | "babylon" | "shader" | "webgpu";
+type CourseEngine = "three" | "babylon" | "shader" | "webgpu" | "react" | "vue" | "game";
 
 type Course = {
   id: string;
@@ -232,6 +232,21 @@ export function CoursePanel({ onClose }: { onClose: () => void }) {
       label: tCourse("webgpu", locale),
       items: filtered.filter((item) => item.engine === "webgpu"),
     },
+    {
+      engine: "react",
+      label: tCourse("react", locale),
+      items: filtered.filter((item) => item.engine === "react"),
+    },
+    {
+      engine: "vue",
+      label: tCourse("vue", locale),
+      items: filtered.filter((item) => item.engine === "vue"),
+    },
+    {
+      engine: "game",
+      label: tCourse("game", locale),
+      items: filtered.filter((item) => item.engine === "game"),
+    },
   ];
   const selectedIndex = catalog?.findIndex((item) => item.id === selected?.id) ?? -1;
   const previousCourse = selectedIndex > 0 ? catalog?.[selectedIndex - 1] : undefined;
@@ -436,7 +451,7 @@ export function CoursePanel({ onClose }: { onClose: () => void }) {
             <>
               {view === "courses" && (
                 <div className="flex flex-wrap gap-1 border-b border-line px-3 py-2">
-                  {(["all", "three", "babylon", "shader", "webgpu", "advanced"] as CourseFilter[]).map((item) => {
+                  {(["all", "three", "babylon", "shader", "webgpu", "react", "vue", "game", "advanced"] as CourseFilter[]).map((item) => {
                     const label = item === "all" ? "filterAll" : item === "advanced" ? "filterAdvanced" : item;
                     return (
                       <button
